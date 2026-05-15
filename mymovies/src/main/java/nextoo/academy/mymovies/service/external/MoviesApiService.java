@@ -3,6 +3,7 @@ package nextoo.academy.mymovies.service.external;
 import nextoo.academy.mymovies.exceptions.TheMovieDbFetchException;
 import nextoo.academy.mymovies.model.Genre;
 import nextoo.academy.mymovies.model.KeyWord;
+import nextoo.academy.mymovies.model.Person;
 import nextoo.academy.mymovies.service.external.dto.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +48,16 @@ public class MoviesApiService {
             return KeyWordMapper.listToModel(res.getBody());
         }
         throw new TheMovieDbFetchException("Erreur à la récupération des mots clés : code " + res.getStatusCode() + " - " + res.getBody());
+    }
+
+    public List<Person> getPersonsMatching(String query, boolean acceptAdults) {
+        LOGGER.info("Fetching persons");
+        ResponseEntity<PersonListDTO> res = fetchAPI("search/person?query=" + query + "&include_adults=" + acceptAdults + "&api_key=" + apiKey,
+                PersonListDTO.class);
+        if (res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
+            return PersonMapper.listToModel(res.getBody());
+        }
+        throw new TheMovieDbFetchException("Erreur à la récupération des personnes : code " + res.getStatusCode() + " - " + res.getBody());
     }
 
     private <T> ResponseEntity<T> fetchAPI(String endpoint, Class<T> responseType) {
