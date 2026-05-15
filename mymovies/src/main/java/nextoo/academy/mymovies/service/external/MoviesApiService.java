@@ -2,9 +2,8 @@ package nextoo.academy.mymovies.service.external;
 
 import nextoo.academy.mymovies.exceptions.TheMovieDbFetchException;
 import nextoo.academy.mymovies.model.Genre;
-import nextoo.academy.mymovies.service.external.dto.GenreDTO;
-import nextoo.academy.mymovies.service.external.dto.GenreListDTO;
-import nextoo.academy.mymovies.service.external.dto.GenresMapper;
+import nextoo.academy.mymovies.model.KeyWord;
+import nextoo.academy.mymovies.service.external.dto.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,15 +30,30 @@ public class MoviesApiService {
     }
 
     public List<Genre> getAllGenres() {
-        LOGGER.info("Fetching all genres, apikey = " + apiKey + " rootUrl = " + rootUrl);
-        ResponseEntity<GenreListDTO> res = restClient.get()
-                .uri(rootUrl + "genre/movie/list?api_key=" + apiKey)
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .toEntity(GenreListDTO.class);
+        LOGGER.info("Fetching all genres");
+        ResponseEntity<GenreListDTO> res = fetchAPI("genre/movie/list?api_key=" + apiKey,
+                GenreListDTO.class);
         if (res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
             return GenresMapper.listToModel(res.getBody());
         }
         throw new TheMovieDbFetchException("Erreur à la récupération des genres : code " + res.getStatusCode() + " - " + res.getBody());
+    }
+
+    public List<KeyWord> getKeyWordsMatching(String query) {
+        LOGGER.info("Fetching key words");
+        ResponseEntity<KeyWordSearchDTO> res = fetchAPI("search/keyword?query=" + query + "&api_key=" + apiKey,
+                KeyWordSearchDTO.class);
+        if (res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
+            return KeyWordMapper.listToModel(res.getBody());
+        }
+        throw new TheMovieDbFetchException("Erreur à la récupération des mots clés : code " + res.getStatusCode() + " - " + res.getBody());
+    }
+
+    private <T> ResponseEntity<T> fetchAPI(String endpoint, Class<T> responseType) {
+        return restClient.get()
+                .uri(rootUrl + endpoint)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .toEntity(responseType);
     }
 }

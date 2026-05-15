@@ -1,6 +1,8 @@
 package nextoo.academy.mymovies.service;
 
 import nextoo.academy.mymovies.model.Genre;
+import nextoo.academy.mymovies.model.KeyWord;
+import nextoo.academy.mymovies.model.Movie;
 import nextoo.academy.mymovies.service.external.MoviesApiService;
 import org.springframework.stereotype.Service;
 
@@ -16,5 +18,9 @@ public class MoviesService {
 
     public List<Genre> getAllGenres() {
         return moviesApiService.getAllGenres();
+    }
+
+    public List<KeyWord> getKeyWordsByName(String query) {
+        return moviesApiService.getKeyWordsMatching(query);
     }
 }

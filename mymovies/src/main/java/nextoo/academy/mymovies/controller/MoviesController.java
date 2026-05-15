@@ -1,6 +1,7 @@
 package nextoo.academy.mymovies.controller;
 
 import nextoo.academy.mymovies.model.Genre;
+import nextoo.academy.mymovies.model.KeyWord;
 import nextoo.academy.mymovies.service.MoviesService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,8 +32,8 @@ public class MoviesController {
     }
 
     @GetMapping("/keyword/search")
-    public ResponseEntity<String> searchKeyword(@RequestParam String q) {
-        return ResponseEntity.ok("Cet endpoint prendra en paramètre un nom et reverra une liste de keywords ayant un nom correspondant aux critères et une erreur 401 si la personne n'est pas authentifiée");
+    public ResponseEntity<List<KeyWord>> searchKeyword(@RequestParam String q) {
+        return ResponseEntity.of(Optional.of(moviesService.getKeyWordsByName(q)));
     }
 
     @GetMapping("/genres")
