@@ -2,12 +2,15 @@ spring:
   application:
     name: mymovies
   config:
-    import: optional:file:.env.local
+    import: optional:application-local.yml
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
-    password: ${DB_PASSWORD}
   jpa:
     properties:
       hibernate:
         dialect: PostgreSQL
+
+api:
+  themoviedb:
+    url: https://api.themoviedb.org/3/

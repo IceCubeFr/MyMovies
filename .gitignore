@@ -1,5 +1,5 @@
 **/*.class
-.local
+application-local.yml
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
