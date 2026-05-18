@@ -1,0 +1,178 @@
+package nextoo.academy.mymovies.service;
+
+import nextoo.academy.mymovies.model.*;
+import nextoo.academy.mymovies.service.external.MoviesApiService;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@ExtendWith(MockitoExtension.class)
+class MoviesServiceTest {
+    @Mock
+    private MoviesApiService moviesApiService;
+    @InjectMocks
+    private MoviesService moviesService;
+
+    @Test
+    void shouldReturnAllGenre() {
+        // GIVEN
+        Mockito.when(moviesApiService.getAllGenres()).thenReturn(List.of(new Genre(1, "genre")));
+
+        // WHEN
+        List<Genre> genres = moviesService.getAllGenres();
+
+        // THEN
+        List<Genre> expected = List.of(new Genre(1, "genre"));
+        assertEquals(expected, genres);
+    }
+
+    @Test
+    void shouldReturnKeyWordsByName() {
+        // GIVEN
+        Mockito.when(moviesApiService.getKeyWordsMatching(Mockito.anyString()))
+                .thenReturn(List.of(new KeyWord(1, "action-packed")));
+
+        // WHEN
+        List<KeyWord> result = moviesService.getKeyWordsByName("action-packed");
+
+        // THEN
+        List<KeyWord> expected = List.of(new KeyWord(1, "action-packed"));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldReturnPersonByNameWhenAcceptAdultsIsTrue() {
+        // GIVEN
+        Mockito.when(moviesApiService.getPersonsMatching("Tom Cruise", true))
+                .thenReturn(List.of(new Person(10,
+                        "Tom Cruise",
+                        "Thomas Mapother",
+                        "Acting",
+                        false,
+                        90.0,
+                        "/path.jpg",
+                        List.of())));
+
+        // WHEN
+        List<Person> result = moviesService.getPersonByName("Tom Cruise", true);
+
+        // THEN
+        List<Person> expected = List.of(new Person(
+                10,
+                "Tom Cruise",
+                "Thomas Mapother",
+                "Acting",
+                false,
+                90.0,
+                "/path.jpg",
+                List.of()));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldReturnPersonByNameWhenAcceptAdultsIsNull() {
+        // GIVEN
+        Mockito.when(moviesApiService.getPersonsMatching("Tom Cruise", false))
+                .thenReturn(List.of(new Person(10,
+                        "Tom Cruise",
+                        "Thomas Mapother",
+                        "Acting",
+                        false,
+                        90.0,
+                        "/path.jpg",
+                        List.of())));
+
+        // WHEN
+        List<Person> result = moviesService
+                .getPersonByName("Tom Cruise", null);
+
+        // THEN
+        List<Person> expected = List.of(new Person(10,
+                "Tom Cruise",
+                "Thomas Mapother",
+                "Acting",
+                false,
+                90.0,
+                "/path.jpg",
+                List.of()));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldReturnMovieById() {
+        // GIVEN
+        Long movieId = 42L;
+        Movie mockMovie = new Movie(
+                movieId,
+                "Inception",
+                "Tagline",
+                "Overview",
+                "/poster.jpg",
+                "/backdrop.jpg",
+                null,
+                150000000L, 800000000L,
+                List.of(),
+                "https://homepage.com",
+                "en",
+                95.0,
+                List.of(),
+                LocalDate.of(2000, 1, 1),
+                List.of(),
+                List.of(),
+                false
+        );
+        Mockito.when(moviesApiService.getMovieById(movieId)).thenReturn(mockMovie);
+
+        // WHEN
+        Movie result = moviesService.getMovieById(movieId);
+
+        // THEN
+        assertEquals(mockMovie, result);
+    }
+
+    @Test
+    void shouldReturnMoviesByPreferences() {
+        // GIVEN
+        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        List<ShortMovie> mockShortMovies = List.of(
+                new ShortMovie(1L,
+                        "Inception",
+                        "Overview",
+                        "/poster.jpg",
+                        "/backdrop.jpg",
+                        List.of(1L),
+                        "en",
+                        95.0,
+                        LocalDate.of(2000, 1, 1),
+                        false)
+        );
+        Mockito.when(moviesApiService.getMoviesWithPreference(preferences))
+                .thenReturn(mockShortMovies);
+
+        // WHEN
+        List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
+
+        // THEN
+        List<ShortMovie> expected = List.of(
+                new ShortMovie(1L,
+                        "Inception",
+                        "Overview",
+                        "/poster.jpg",
+                        "/backdrop.jpg",
+                        List.of(1L),
+                        "en",
+                        95.0,
+                        LocalDate.of(2000, 1, 1),
+                        false)
+        );
+        assertEquals(expected, result);
+    }
+}

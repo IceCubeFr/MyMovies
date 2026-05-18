@@ -1,0 +1,259 @@
+package nextoo.academy.mymovies.service.external;
+
+import nextoo.academy.mymovies.exceptions.TheMovieDbFetchException;
+import nextoo.academy.mymovies.model.*;
+import nextoo.academy.mymovies.service.external.dto.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestClient;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+@ExtendWith(MockitoExtension.class)
+class MoviesApiServiceTest {
+    @Mock
+    private RestClient restClient;
+
+    @InjectMocks
+    private MoviesApiService moviesApiService;
+
+    @Test
+    void shouldGetAllGenres() {
+        // GIVEN
+        ResponseEntity<GenreListDTO> response = ResponseEntity.of(Optional.of(
+                new GenreListDTO(List.of(new GenreDTO(1, "genre")))));
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(GenreListDTO.class)).thenReturn(response);
+
+        // WHEN
+        List<Genre> result = moviesApiService.getAllGenres();
+
+        // THEN
+        List<Genre> expected = List.of(new Genre(1, "genre"));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldThrowErrorIfApiResponseEmpty() {
+        // GIVEN
+        ResponseEntity<GenreListDTO> response = ResponseEntity.of(Optional.empty());
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(GenreListDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getAllGenres());
+    }
+
+    @Test
+    void shouldThrowErrorIfApiResponseNotSuccessful() {
+        // GIVEN
+        ResponseEntity<GenreListDTO> response = ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(GenreListDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getAllGenres());
+    }
+
+    @Test
+    void shouldGetKeyWordsByQuery() {
+        // GIVEN
+        ResponseEntity<KeyWordSearchDTO> response = ResponseEntity.of(Optional.of(
+                new  KeyWordSearchDTO(List.of(new KeyWordDTO(1, "keyword")))
+        ));
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(KeyWordSearchDTO.class)).thenReturn(response);
+
+        // WHEN
+        List<KeyWord> result = moviesApiService.getKeyWordsMatching("query");
+
+        // THEN
+        List<KeyWord> expected = List.of(new KeyWord(1, "keyword"));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldGetPersonByQuery() {
+        // GIVEN
+        ResponseEntity<PersonListDTO> response = ResponseEntity.of(Optional.of(
+                new PersonListDTO(List.of(
+                        new PersonDTO(1,
+                                "name",
+                                "OG",
+                                null,
+                                false,
+                                10.0,
+                                null,
+                                List.of()
+                        )
+                ))
+        ));
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(PersonListDTO.class)).thenReturn(response);
+
+        // WHEN
+        List<Person> result = moviesApiService.getPersonsMatching("query", false);
+
+        // THEN
+        List<Person> expected = List.of(new Person(1,
+                "name",
+                "OG",
+                null,
+                false,
+                10.0,
+                null,
+                List.of()
+        ));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldGetPersonByQueryWhenListKnownMoviesNull() {
+        // GIVEN
+        ResponseEntity<PersonListDTO> response = ResponseEntity.of(Optional.of(
+                new PersonListDTO(List.of(
+                        new PersonDTO(1,
+                                "name",
+                                "OG",
+                                null,
+                                false,
+                                10.0,
+                                null,
+                                null
+                        )
+                ))
+        ));
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(PersonListDTO.class)).thenReturn(response);
+
+        // WHEN
+        List<Person> result = moviesApiService.getPersonsMatching("query", false);
+
+        // THEN
+        List<Person> expected = List.of(new Person(1,
+                "name",
+                "OG",
+                null,
+                false,
+                10.0,
+                null,
+                List.of()
+        ));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldReturnMoviesByPreferences() {
+        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        List<ShortMovieDTO> shortMovies = List.of(
+                new ShortMovieDTO(1L,
+                        "Inception",
+                        "Overview",
+                        "/poster.jpg",
+                        "/backdrop.jpg",
+                        List.of(1L),
+                        "en",
+                        95.0,
+                        LocalDate.of(2000, 1, 1),
+                        false)
+        );
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(MovieSearchResultDTO.class))
+                .thenReturn(ResponseEntity.of(
+                        Optional.of(new MovieSearchResultDTO(shortMovies))));
+
+        // WHEN
+        List<ShortMovie> result = moviesApiService.getMoviesWithPreference(preferences);
+
+        // THEN
+        List<ShortMovie> expected = List.of(
+                new ShortMovie(1L,
+                        "Inception",
+                        "Overview",
+                        "/poster.jpg",
+                        "/backdrop.jpg",
+                        List.of(1L),
+                        "en",
+                        95.0,
+                        LocalDate.of(2000, 1, 1),
+                        false)
+        );
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldReturnMovieById() {
+        // GIVEN
+        MovieDTO movie = new MovieDTO(
+                42L,
+                "Inception",
+                "Tagline",
+                "Overview",
+                "/poster.jpg",
+                "/backdrop.jpg",
+                null,
+                150000000L, 800000000L,
+                List.of(),
+                "https://homepage.com",
+                "en",
+                95.0,
+                List.of(),
+                LocalDate.of(2000, 1, 1),
+                Map.of("keywords", List.of()),
+                Map.of("cast", List.of()),
+                false
+        );
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(MovieDTO.class))
+                .thenReturn(ResponseEntity.of(
+                        Optional.of(movie)));
+
+        // WHEN
+        Movie result = moviesApiService.getMovieById(42L);
+
+        // THEN
+        Movie expected = new Movie(
+                42L,
+                "Inception",
+                "Tagline",
+                "Overview",
+                "/poster.jpg",
+                "/backdrop.jpg",
+                null,
+                150000000L, 800000000L,
+                List.of(),
+                "https://homepage.com",
+                "en",
+                95.0,
+                List.of(),
+                LocalDate.of(2000, 1, 1),
+                List.of(),
+                List.of(),
+                false
+        );
+        assertEquals(expected, result);
+    }
+
+    private RestClient.ResponseSpec initApiRequest() {
+        RestClient.RequestHeadersUriSpec requestHeadersUriSpec = Mockito.mock(RestClient.RequestHeadersUriSpec.class);
+        Mockito.when(restClient.get()).thenReturn(requestHeadersUriSpec);
+        RestClient.RequestHeadersSpec requestHeadersSpec = Mockito.mock(RestClient.RequestHeadersSpec.class);
+        Mockito.when(requestHeadersUriSpec.uri(Mockito.anyString())).thenReturn(requestHeadersSpec);
+        Mockito.when(requestHeadersSpec.accept(Mockito.any())).thenReturn(requestHeadersSpec);
+        RestClient.ResponseSpec responseSpec = Mockito.mock(RestClient.ResponseSpec.class);
+        Mockito.when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
+        return responseSpec;
+    }
+}

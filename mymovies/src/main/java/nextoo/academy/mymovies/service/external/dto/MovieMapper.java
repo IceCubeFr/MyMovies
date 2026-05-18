@@ -31,6 +31,9 @@ public class MovieMapper {
     }
 
     public static MovieCollection collectionToModel(MovieCollectionDTO dto) {
+        if (dto == null) {
+            return null;
+        }
         return new MovieCollection(dto.id(),
                 dto.name(),
                 dto.posterPath(),

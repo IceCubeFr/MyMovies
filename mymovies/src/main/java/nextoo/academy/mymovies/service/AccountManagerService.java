@@ -1,12 +1,10 @@
 package nextoo.academy.mymovies.service;
 
-import lombok.AllArgsConstructor;
 import nextoo.academy.mymovies.data.entities.AccountEntity;
 import nextoo.academy.mymovies.data.repositories.AccountRepository;
 import nextoo.academy.mymovies.exceptions.UserNotFoundException;
 import nextoo.academy.mymovies.model.Account;
 import org.jspecify.annotations.NullMarked;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
