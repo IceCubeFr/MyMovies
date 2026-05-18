@@ -1,24 +1,34 @@
 package nextoo.academy.mymovies.controller;
 
+import nextoo.academy.mymovies.model.Account;
+import nextoo.academy.mymovies.service.AccountService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/account")
 public class AccountController {
+    AccountService accountService;
+
+    public AccountController(AccountService accountService) {
+        this.accountService = accountService;
+    }
+
     @GetMapping("/login")
     public ResponseEntity<String> loginExistingAccount() {
-        return ResponseEntity.ok("Cet endpoint prendra en paramètre un login et un mot de passe et renverra un token si les identifiants sont corrects, une erreur 400 sinon");
+        return ResponseEntity.ok("This person is connected");
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerNewAccount() {
-        return ResponseEntity.ok("Cet endpoint prendra en body un login et un mot de passe et renverra un code 200 si l'ajout a bien été effectué ou 409 si le username est déjà prit");
+    public ResponseEntity<Account> registerNewAccount(@RequestBody Account account) {
+        return ResponseEntity.of(Optional.of(accountService.createAccount(account.getUsername(), account.getPassword())));
     }
 
     @GetMapping("/manage")
-    public ResponseEntity<String> getAccountInformation() {
-        return ResponseEntity.ok("Cet endpoint prendra en paramètre un nom d'utilisateur et renverra les informations du compte authentifié ou une erreur 401 si l'utilisateur n'est pas connecté (via bearer auth)");
+    public ResponseEntity<Account> getAccountInformation() {
+        return ResponseEntity.of(Optional.of(accountService.getAccount()));
     }
 
     @PutMapping("/manage")
