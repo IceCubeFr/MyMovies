@@ -1,9 +1,7 @@
 package nextoo.academy.mymovies.service.external;
 
 import nextoo.academy.mymovies.exceptions.TheMovieDbFetchException;
-import nextoo.academy.mymovies.model.Genre;
-import nextoo.academy.mymovies.model.KeyWord;
-import nextoo.academy.mymovies.model.Person;
+import nextoo.academy.mymovies.model.*;
 import nextoo.academy.mymovies.service.external.dto.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,6 +56,27 @@ public class MoviesApiService {
             return PersonMapper.listToModel(res.getBody());
         }
         throw new TheMovieDbFetchException("Erreur à la récupération des personnes : code " + res.getStatusCode() + " - " + res.getBody());
+    }
+
+    public List<ShortMovie> getMoviesWithPreference(Preferences pref) {
+        LOGGER.info("Fetching movies with pref = {}", pref);
+        ResponseEntity<MovieSearchResultDTO> res = fetchAPI("discover/movie?" + pref.toString() + "&sort_by=popularity.desc&api_key=" + apiKey,
+                MovieSearchResultDTO.class);
+        if (res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
+            return ShortMovieMapper.listToModel(res.getBody());
+        }
+        throw new TheMovieDbFetchException("Erreur à la récupération des films : code " + res.getStatusCode() + " - " + res.getBody());
+    }
+
+    public Movie getMovieById(Long id) {
+        LOGGER.info("Fetching movie");
+        ResponseEntity<MovieDTO> res = fetchAPI("movie/" + id + "?append_to_response=keywords,credits&api_key=" + apiKey,
+                MovieDTO.class);
+        if (res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
+            LOGGER.info("Fetching movie with id {} and body {}", id, res.getBody());
+            return MovieMapper.toModel(res.getBody());
+        }
+        throw new TheMovieDbFetchException("Erreur à la récupération du film " + id + " : code " + res.getStatusCode() + " - " + res.getBody());
     }
 
     private <T> ResponseEntity<T> fetchAPI(String endpoint, Class<T> responseType) {

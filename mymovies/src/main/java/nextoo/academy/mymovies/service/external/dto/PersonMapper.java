@@ -14,6 +14,7 @@ public class PersonMapper {
                 personDTO.playingInAdultMovies(),
                 personDTO.popularity(),
                 personDTO.imageUrl(),
+                personDTO.knownForMoviesId() == null ? List.of() :
                 personDTO.knownForMoviesId().stream()
                         .mapToInt(PersonMovieDTO::id)
                         .boxed().toList()
@@ -21,7 +22,11 @@ public class PersonMapper {
     }
 
     public static List<Person> listToModel(PersonListDTO personListDTO) {
-        return personListDTO.persons().stream()
+        return listToModel(personListDTO.persons());
+    }
+
+    public static List<Person> listToModel(List<PersonDTO> personDTOList) {
+        return personDTOList.stream()
                 .map(PersonMapper::toModel)
                 .toList();
     }

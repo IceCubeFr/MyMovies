@@ -6,10 +6,15 @@ import java.util.List;
 
 public class KeyWordMapper {
     public static List<KeyWord> listToModel(KeyWordSearchDTO keyWordSearchDTO) {
-        return keyWordSearchDTO.keywords().stream()
+        return listToModel(keyWordSearchDTO.keywords());
+    }
+
+    public static List<KeyWord> listToModel(List<KeyWordDTO> list) {
+        return list.stream()
                 .map(KeyWordMapper::mapToModel)
                 .toList();
     }
+
     public static KeyWord mapToModel(KeyWordDTO keyWordDTO) {
         return new KeyWord(keyWordDTO.id(), keyWordDTO.name());
     }

@@ -13,7 +13,11 @@ public class GenresMapper {
     }
 
     public static List<Genre> listToModel(GenreListDTO genreListDTO) {
-        return genreListDTO.genres().stream()
+        return listToModel(genreListDTO.genres());
+    }
+
+    public static List<Genre> listToModel(List<GenreDTO> list) {
+        return list.stream()
                 .map(GenresMapper::toModel)
                 .toList();
     }
