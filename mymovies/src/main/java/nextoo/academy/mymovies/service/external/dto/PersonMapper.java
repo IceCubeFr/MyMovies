@@ -5,6 +5,9 @@ import nextoo.academy.mymovies.model.Person;
 import java.util.List;
 
 public class PersonMapper {
+    private PersonMapper() {
+    }
+
     public static Person toModel(PersonDTO personDTO) {
         return new Person(
                 personDTO.id(),

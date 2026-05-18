@@ -6,6 +6,9 @@ import nextoo.academy.mymovies.model.Production;
 
 
 public class MovieMapper {
+    private MovieMapper() {
+    }
+
     public static Movie toModel(MovieDTO dto) {
         return new Movie(dto.id(),
                 dto.title(),

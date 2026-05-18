@@ -5,6 +5,9 @@ import nextoo.academy.mymovies.model.Genre;
 import java.util.List;
 
 public class GenresMapper {
+    private GenresMapper() {
+    }
+
     public static Genre toModel(GenreDTO genreDTO) {
         return new Genre(
                 genreDTO.id(),

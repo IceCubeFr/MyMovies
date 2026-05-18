@@ -5,6 +5,9 @@ import nextoo.academy.mymovies.model.KeyWord;
 import java.util.List;
 
 public class KeyWordMapper {
+    private KeyWordMapper() {
+    }
+
     public static List<KeyWord> listToModel(KeyWordSearchDTO keyWordSearchDTO) {
         return listToModel(keyWordSearchDTO.keywords());
     }

@@ -5,6 +5,9 @@ import nextoo.academy.mymovies.model.ShortMovie;
 import java.util.List;
 
 public class ShortMovieMapper {
+    private ShortMovieMapper() {
+    }
+
     public static ShortMovie toModel(ShortMovieDTO dto) {
         return new ShortMovie(dto.id(),
                 dto.title(),
