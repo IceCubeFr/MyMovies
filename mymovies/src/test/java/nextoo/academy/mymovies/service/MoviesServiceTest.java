@@ -1,11 +1,16 @@
 package nextoo.academy.mymovies.service;
 
+import nextoo.academy.mymovies.data.entities.AccountEntity;
+import nextoo.academy.mymovies.data.entities.WatchedMoviesEntity;
+import nextoo.academy.mymovies.data.repositories.AccountRepository;
+import nextoo.academy.mymovies.data.repositories.WatchedMoviesRepository;
 import nextoo.academy.mymovies.model.*;
 import nextoo.academy.mymovies.service.external.MoviesApiService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -18,6 +23,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class MoviesServiceTest {
     @Mock
     private MoviesApiService moviesApiService;
+
+    @Mock
+    private WatchedMoviesRepository watchedMoviesRepository;
+
+    @Mock
+    private AccountRepository accountRepository;
+
     @InjectMocks
     private MoviesService moviesService;
 
@@ -154,14 +166,41 @@ class MoviesServiceTest {
                         LocalDate.of(2000, 1, 1),
                         false)
         );
-        Mockito.when(moviesApiService.getMoviesWithPreference(preferences))
+        Mockito.when(moviesApiService.getMoviesWithPreference(preferences, 1))
                 .thenReturn(mockShortMovies);
 
-        // WHEN
-        List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
+        Mockito.when(moviesApiService.getMoviesWithPreference(preferences, 2))
+                .thenReturn(List.of());
 
-        // THEN
-        List<ShortMovie> expected = List.of(
+        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong())).thenReturn(List.of());
+
+        try (MockedStatic<AccountService> accountServiceMock = Mockito.mockStatic(AccountService.class)) {
+            accountServiceMock.when(AccountService::getAccount).thenReturn(new Account(1L, ""," ",List.of()));
+            // WHEN
+            List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
+
+            // THEN
+            List<ShortMovie> expected = List.of(
+                    new ShortMovie(1L,
+                            "Inception",
+                            "Overview",
+                            "/poster.jpg",
+                            "/backdrop.jpg",
+                            List.of(1L),
+                            "en",
+                            95.0,
+                            LocalDate.of(2000, 1, 1),
+                            false)
+            );
+            assertEquals(expected, result);
+        }
+    }
+
+    @Test
+    void shouldReturnMoviesByPreferencesWithoutWatched() {
+        // GIVEN
+        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        List<ShortMovie> mockShortMovies = List.of(
                 new ShortMovie(1L,
                         "Inception",
                         "Overview",
@@ -173,6 +212,23 @@ class MoviesServiceTest {
                         LocalDate.of(2000, 1, 1),
                         false)
         );
-        assertEquals(expected, result);
+        Mockito.when(moviesApiService.getMoviesWithPreference(preferences, 1))
+                .thenReturn(mockShortMovies);
+
+        Mockito.when(moviesApiService.getMoviesWithPreference(preferences, 2))
+                .thenReturn(List.of());
+
+        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong())).thenReturn(List.of(new WatchedMoviesEntity(new AccountEntity(), 1L)));
+
+        try (MockedStatic<AccountService> accountServiceMock = Mockito.mockStatic(AccountService.class)) {
+            accountServiceMock.when(AccountService::getAccount).thenReturn(new Account(1L, ""," ",List.of()));
+
+            // WHEN
+            List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
+
+            // THEN
+            List<ShortMovie> expected = List.of();
+            assertEquals(expected, result);
+        }
     }
 }

@@ -1,8 +1,10 @@
 package nextoo.academy.mymovies.controller;
 
 import jakarta.annotation.Nullable;
+import nextoo.academy.mymovies.controller.dto.in.MovieInDTO;
 import nextoo.academy.mymovies.model.*;
 import nextoo.academy.mymovies.service.MoviesService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,5 +43,11 @@ public class MoviesController {
     @GetMapping("/genres")
     public ResponseEntity<List<Genre>> searchGenres() {
         return ResponseEntity.of(Optional.of(moviesService.getAllGenres()));
+    }
+
+    @PostMapping("/watched")
+    public ResponseEntity<String> markMovieAsWatched(@RequestBody MovieInDTO movieInDTO) {
+        moviesService.markMovieAsWatched(movieInDTO.movieId());
+        return ResponseEntity.status(HttpStatus.CREATED).body("Created!");
     }
 }

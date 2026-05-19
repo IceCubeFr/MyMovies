@@ -16,6 +16,7 @@ import java.util.List;
 @Service
 public class MoviesApiService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MoviesApiService.class);
+    public static final String API_KEY_LAST_ARG = "&api_key=";
     private final RestClient restClient;
 
     @Value("${api.themoviedb.url}")
@@ -40,7 +41,7 @@ public class MoviesApiService {
 
     public List<KeyWord> getKeyWordsMatching(String query) {
         LOGGER.info("Fetching key words");
-        ResponseEntity<KeyWordSearchDTO> res = fetchAPI("search/keyword?query=" + query + "&api_key=" + apiKey,
+        ResponseEntity<KeyWordSearchDTO> res = fetchAPI("search/keyword?query=" + query + API_KEY_LAST_ARG + apiKey,
                 KeyWordSearchDTO.class);
         if (res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
             return KeyWordMapper.listToModel(res.getBody());
@@ -50,7 +51,7 @@ public class MoviesApiService {
 
     public List<Person> getPersonsMatching(String query, boolean acceptAdults) {
         LOGGER.info("Fetching persons");
-        ResponseEntity<PersonListDTO> res = fetchAPI("search/person?query=" + query + "&include_adults=" + acceptAdults + "&api_key=" + apiKey,
+        ResponseEntity<PersonListDTO> res = fetchAPI("search/person?query=" + query + "&include_adults=" + acceptAdults + API_KEY_LAST_ARG + apiKey,
                 PersonListDTO.class);
         if (res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
             return PersonMapper.listToModel(res.getBody());
@@ -59,8 +60,12 @@ public class MoviesApiService {
     }
 
     public List<ShortMovie> getMoviesWithPreference(Preferences pref) {
+        return this.getMoviesWithPreference(pref, 1);
+    }
+
+    public List<ShortMovie> getMoviesWithPreference(Preferences pref, int page) {
         LOGGER.info("Fetching movies with pref = {}", pref);
-        ResponseEntity<MovieSearchResultDTO> res = fetchAPI("discover/movie?" + pref.toString() + "&sort_by=popularity.desc&api_key=" + apiKey,
+        ResponseEntity<MovieSearchResultDTO> res = fetchAPI("discover/movie?" + pref.toString() + "&sort_by=popularity.desc&page=" + page + API_KEY_LAST_ARG + apiKey,
                 MovieSearchResultDTO.class);
         if (res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
             return ShortMovieMapper.listToModel(res.getBody());

@@ -1,6 +1,7 @@
 package nextoo.academy.mymovies.service;
 
 import nextoo.academy.mymovies.data.repositories.AccountRepository;
+import nextoo.academy.mymovies.exceptions.UserAlreadyExistsException;
 import nextoo.academy.mymovies.exceptions.UserNotAuthenticatedException;
 import nextoo.academy.mymovies.model.Account;
 import org.springframework.security.core.Authentication;
@@ -18,10 +19,13 @@ public class AccountService {
     }
 
     public Account createAccount(String username, String password) {
+        if(accountRepository.findByUsername(username).isPresent()) {
+            throw new UserAlreadyExistsException("Account with this username already exists!");
+        }
         return accountManagerService.createAccount(username, password);
     }
 
-    public Account getAccount() {
+    public static Account getAccount() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication != null && authentication.isAuthenticated()) {

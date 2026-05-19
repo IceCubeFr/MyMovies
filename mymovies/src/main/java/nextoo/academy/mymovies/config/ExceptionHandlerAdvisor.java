@@ -1,8 +1,6 @@
 package nextoo.academy.mymovies.config;
 
-import nextoo.academy.mymovies.exceptions.TheMovieDbFetchException;
-import nextoo.academy.mymovies.exceptions.UserNotAuthenticatedException;
-import nextoo.academy.mymovies.exceptions.UserNotFoundException;
+import nextoo.academy.mymovies.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -33,5 +31,10 @@ public class ExceptionHandlerAdvisor {
     @ExceptionHandler({UserNotFoundException.class})
     public ResponseEntity<String> handleUserNotFoundException(UserNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found : " + e.getMessage());
+    }
+
+    @ExceptionHandler({MovieAlreadyMarkedAsWatchedException.class, UserAlreadyExistsException.class})
+    public ResponseEntity<String> handleConflicts(RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
 }

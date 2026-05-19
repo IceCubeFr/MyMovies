@@ -1,5 +1,8 @@
 package nextoo.academy.mymovies.service;
 
+import nextoo.academy.mymovies.data.entities.AccountEntity;
+import nextoo.academy.mymovies.data.repositories.AccountRepository;
+import nextoo.academy.mymovies.exceptions.UserAlreadyExistsException;
 import nextoo.academy.mymovies.exceptions.UserNotAuthenticatedException;
 import nextoo.academy.mymovies.model.Account;
 import org.junit.jupiter.api.Test;
@@ -14,6 +17,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,6 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class AccountServiceTest {
     @Mock
     private AccountManagerService accountManagerService;
+
+    @Mock
+    private AccountRepository accountRepository;
+
     @InjectMocks
     private AccountService accountService;
 
@@ -37,7 +45,7 @@ class AccountServiceTest {
         Mockito.when(authentication.getPrincipal()).thenReturn(account);
 
         // WHEN
-        Account result = accountService.getAccount();
+        Account result = AccountService.getAccount();
 
         // THEN
         Account expected = new Account(1L, "Marvel Studios", "US", List.of(new SimpleGrantedAuthority("ROLE_USER")));
@@ -46,7 +54,7 @@ class AccountServiceTest {
 
     @Test
     void shouldThrowErrorIfNotAuthenticated() {
-        assertThrows(UserNotAuthenticatedException.class, () -> accountService.getAccount());
+        assertThrows(UserNotAuthenticatedException.class, AccountService::getAccount);
     }
 
     @Test
@@ -54,6 +62,7 @@ class AccountServiceTest {
         // GIVEN
         Account account = new Account(1L, "Marvel Studios", "US", List.of(new  SimpleGrantedAuthority("ROLE_USER")));
         Mockito.when(accountManagerService.createAccount(Mockito.anyString(), Mockito.anyString())).thenReturn(account);
+        Mockito.when(accountRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.empty());
 
         // WHEN
         Account result = accountService.createAccount("Marvel Studios", "US");
@@ -61,5 +70,14 @@ class AccountServiceTest {
         // THEN
         Account expected = new Account(1L, "Marvel Studios", "US", List.of(new SimpleGrantedAuthority("ROLE_USER")));
         assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldNotCreateAccountWithExistingUsername() {
+        // GIVEN
+        Mockito.when(accountRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(new AccountEntity()));
+
+        // WHEN
+        assertThrows(UserAlreadyExistsException.class, () -> accountService.createAccount("Marvel Studios", "US"));
     }
 }

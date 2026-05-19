@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:latest
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - dsdc-bdd:/var/lib/postgresql
+    networks:
+      - backend
+  
+  backend:
+    image: mymovies-backend:latest
+    ports:
+      - "8080:8080"
+    build: 
+      context: mymovies
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postgres
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    networks:
+      - backend
+      - frontend
+volumes:
+  dsdc-bdd:
+networks:
+  backend:
+    driver: bridge
+  frontend:
+    driver: bridge

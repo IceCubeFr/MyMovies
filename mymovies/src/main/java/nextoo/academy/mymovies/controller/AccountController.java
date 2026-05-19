@@ -1,5 +1,6 @@
 package nextoo.academy.mymovies.controller;
 
+import nextoo.academy.mymovies.controller.dto.in.AccountInDTO;
 import nextoo.academy.mymovies.model.Account;
 import nextoo.academy.mymovies.service.AccountService;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +23,13 @@ public class AccountController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Account> registerNewAccount(@RequestBody Account account) {
-        return ResponseEntity.of(Optional.of(accountService.createAccount(account.getUsername(), account.getPassword())));
+    public ResponseEntity<Account> registerNewAccount(@RequestBody AccountInDTO account) {
+        return ResponseEntity.of(Optional.of(accountService.createAccount(account.username(), account.password())));
     }
 
     @GetMapping("/manage")
     public ResponseEntity<Account> getAccountInformation() {
-        return ResponseEntity.of(Optional.of(accountService.getAccount()));
+        return ResponseEntity.of(Optional.of(AccountService.getAccount()));
     }
 
     @PutMapping("/manage")
