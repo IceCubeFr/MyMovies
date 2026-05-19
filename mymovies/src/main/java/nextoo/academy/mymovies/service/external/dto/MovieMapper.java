@@ -9,13 +9,15 @@ public class MovieMapper {
     private MovieMapper() {
     }
 
+    private static final String IMAGE_BASE_URL = "https://image.tmdb.org/t/p/";
+
     public static Movie toModel(MovieDTO dto) {
         return new Movie(dto.id(),
                 dto.title(),
                 dto.tagline(),
                 dto.overview(),
-                dto.posterPath(),
-                dto.backdropPath(),
+                IMAGE_BASE_URL + dto.posterPath(),
+                IMAGE_BASE_URL + dto.backdropPath(),
                 collectionToModel(dto.movieCollections()),
                 dto.budget(),
                 dto.revenue(),
@@ -36,14 +38,14 @@ public class MovieMapper {
         }
         return new MovieCollection(dto.id(),
                 dto.name(),
-                dto.posterPath(),
-                dto.backdropPath());
+                IMAGE_BASE_URL + dto.posterPath(),
+                IMAGE_BASE_URL + dto.backdropPath());
     }
 
     public static Production productionToModel(ProductionDTO dto) {
         return new Production(
                 dto.id(),
-                dto.logoPath(),
+                IMAGE_BASE_URL + dto.logoPath(),
                 dto.name(),
                 dto.country()
         );

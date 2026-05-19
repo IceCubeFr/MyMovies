@@ -8,12 +8,14 @@ public class ShortMovieMapper {
     private ShortMovieMapper() {
     }
 
+    private static final String IMAGE_BASE_URL = "https://image.tmdb.org/t/p/";
+
     public static ShortMovie toModel(ShortMovieDTO dto) {
         return new ShortMovie(dto.id(),
                 dto.title(),
                 dto.overview(),
-                dto.posterPath(),
-                dto.backdropPath(),
+                IMAGE_BASE_URL + dto.posterPath(),
+                IMAGE_BASE_URL + dto.backdropPath(),
                 dto.genres(),
                 dto.language(),
                 dto.popularity(),
