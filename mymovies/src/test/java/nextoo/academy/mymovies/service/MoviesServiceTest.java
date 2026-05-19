@@ -4,6 +4,7 @@ import nextoo.academy.mymovies.data.entities.AccountEntity;
 import nextoo.academy.mymovies.data.entities.WatchedMoviesEntity;
 import nextoo.academy.mymovies.data.repositories.AccountRepository;
 import nextoo.academy.mymovies.data.repositories.WatchedMoviesRepository;
+import nextoo.academy.mymovies.exceptions.MovieAlreadyMarkedAsWatchedException;
 import nextoo.academy.mymovies.model.*;
 import nextoo.academy.mymovies.service.external.MoviesApiService;
 import org.junit.jupiter.api.Test;
@@ -16,8 +17,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 
 @ExtendWith(MockitoExtension.class)
 class MoviesServiceTest {
@@ -36,7 +40,8 @@ class MoviesServiceTest {
     @Test
     void shouldReturnAllGenre() {
         // GIVEN
-        Mockito.when(moviesApiService.getAllGenres()).thenReturn(List.of(new Genre(1, "genre")));
+        Mockito.when(moviesApiService.getAllGenres())
+                .thenReturn(List.of(new Genre(1, "genre")));
 
         // WHEN
         List<Genre> genres = moviesService.getAllGenres();
@@ -75,6 +80,35 @@ class MoviesServiceTest {
 
         // WHEN
         List<Person> result = moviesService.getPersonByName("Tom Cruise", true);
+
+        // THEN
+        List<Person> expected = List.of(new Person(
+                10,
+                "Tom Cruise",
+                "Thomas Mapother",
+                "Acting",
+                false,
+                90.0,
+                "/path.jpg",
+                List.of()));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldReturnPersonByNameWhenAcceptAdultsIsFalse() {
+        // GIVEN
+        Mockito.when(moviesApiService.getPersonsMatching("Tom Cruise", false))
+                .thenReturn(List.of(new Person(10,
+                        "Tom Cruise",
+                        "Thomas Mapother",
+                        "Acting",
+                        false,
+                        90.0,
+                        "/path.jpg",
+                        List.of())));
+
+        // WHEN
+        List<Person> result = moviesService.getPersonByName("Tom Cruise", false);
 
         // THEN
         List<Person> expected = List.of(new Person(
@@ -172,10 +206,13 @@ class MoviesServiceTest {
         Mockito.when(moviesApiService.getMoviesWithPreference(preferences, 2))
                 .thenReturn(List.of());
 
-        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong())).thenReturn(List.of());
+        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong()))
+                .thenReturn(List.of());
 
-        try (MockedStatic<AccountService> accountServiceMock = Mockito.mockStatic(AccountService.class)) {
-            accountServiceMock.when(AccountService::getAccount).thenReturn(new Account(1L, ""," ",List.of()));
+        try (MockedStatic<AccountService> accountServiceMock =
+                     Mockito.mockStatic(AccountService.class)) {
+            accountServiceMock.when(AccountService::getAccount)
+                    .thenReturn(new Account(1L, ""," ",List.of()));
             // WHEN
             List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
 
@@ -218,10 +255,12 @@ class MoviesServiceTest {
         Mockito.when(moviesApiService.getMoviesWithPreference(preferences, 2))
                 .thenReturn(List.of());
 
-        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong())).thenReturn(List.of(new WatchedMoviesEntity(new AccountEntity(), 1L)));
+        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong()))
+                .thenReturn(List.of(new WatchedMoviesEntity(new AccountEntity(), 1L)));
 
         try (MockedStatic<AccountService> accountServiceMock = Mockito.mockStatic(AccountService.class)) {
-            accountServiceMock.when(AccountService::getAccount).thenReturn(new Account(1L, ""," ",List.of()));
+            accountServiceMock.when(AccountService::getAccount)
+                    .thenReturn(new Account(1L, ""," ",List.of()));
 
             // WHEN
             List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
@@ -229,6 +268,83 @@ class MoviesServiceTest {
             // THEN
             List<ShortMovie> expected = List.of();
             assertEquals(expected, result);
+        }
+    }
+
+    @Test
+    void shouldReturnMoviesByPreferencesWithTenMovies() {
+        // GIVEN
+        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        ShortMovie movie = new ShortMovie(1L,
+                "Inception",
+                "Overview",
+                "/poster.jpg",
+                "/backdrop.jpg",
+                List.of(1L),
+                "en",
+                95.0,
+                LocalDate.of(2000, 1, 1),
+                false);
+        List<ShortMovie> mockShortMovies =
+                List.of(movie, movie, movie, movie, movie, movie, movie, movie, movie, movie);
+        Mockito.when(moviesApiService.getMoviesWithPreference(preferences, 1))
+                .thenReturn(mockShortMovies);
+
+        Mockito.when(moviesApiService.getMoviesWithPreference(preferences, 2))
+                .thenReturn(List.of());
+
+        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong()))
+                .thenReturn(List.of());
+
+        try (MockedStatic<AccountService> accountServiceMock = Mockito.mockStatic(AccountService.class)) {
+            accountServiceMock.when(AccountService::getAccount)
+                    .thenReturn(new Account(1L, "", " ", List.of()));
+
+            // WHEN
+            List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
+
+            // THEN
+            List<ShortMovie> expected =
+                    List.of(movie, movie, movie, movie, movie, movie, movie, movie, movie, movie);
+            assertEquals(expected, result);
+        }
+    }
+
+    @Test
+    void shouldMarkMovieAsWatched() {
+        // GIVEN
+        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong()))
+                .thenReturn(List.of());
+        Mockito.when(accountRepository.findById(Mockito.anyLong()))
+                .thenReturn(Optional.of(new AccountEntity()));
+
+        try (MockedStatic<AccountService> accountServiceMock =
+                     Mockito.mockStatic(AccountService.class)) {
+            accountServiceMock.when(AccountService::getAccount)
+                    .thenReturn(new Account(1L, "", " ", List.of()));
+
+            // WHEN
+            moviesService.markMovieAsWatched(1L);
+
+            // THEN
+            Mockito.verify(watchedMoviesRepository).save(any());
+        }
+    }
+
+    @Test
+    void shouldNotMarkMovieAsWatchedIfAlreadyWatched() {
+        // GIVEN
+        Mockito.when(watchedMoviesRepository.getWatchedMoviesByAccountId(Mockito.anyLong()))
+                .thenReturn(List.of(new  WatchedMoviesEntity(new AccountEntity(), 1L)));
+
+        try (MockedStatic<AccountService> accountServiceMock =
+                     Mockito.mockStatic(AccountService.class)) {
+            accountServiceMock.when(AccountService::getAccount)
+                    .thenReturn(new Account(1L, "", " ", List.of()));
+
+            // WHEN / THEN
+            assertThrows(MovieAlreadyMarkedAsWatchedException.class, () ->
+                    moviesService.markMovieAsWatched(1L));
         }
     }
 }

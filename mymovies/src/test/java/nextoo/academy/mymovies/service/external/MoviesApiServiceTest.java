@@ -46,7 +46,7 @@ class MoviesApiServiceTest {
     }
 
     @Test
-    void shouldThrowErrorIfApiResponseEmpty() {
+    void shouldThrowErrorIfGenreApiResponseEmpty() {
         // GIVEN
         ResponseEntity<GenreListDTO> response = ResponseEntity.of(Optional.empty());
         RestClient.ResponseSpec responseSpec = initApiRequest();
@@ -85,6 +85,28 @@ class MoviesApiServiceTest {
     }
 
     @Test
+    void shouldThrowErrorIfKeywordApiResponseEmpty() {
+        // GIVEN
+        ResponseEntity<KeyWordSearchDTO> response = ResponseEntity.of(Optional.empty());
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(KeyWordSearchDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getKeyWordsMatching("query"));
+    }
+
+    @Test
+    void shouldThrowErrorIfKeywordApiResponseNotSuccessful() {
+        // GIVEN
+        ResponseEntity<KeyWordSearchDTO> response = ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(KeyWordSearchDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getKeyWordsMatching("query"));
+    }
+
+    @Test
     void shouldGetPersonByQuery() {
         // GIVEN
         ResponseEntity<PersonListDTO> response = ResponseEntity.of(Optional.of(
@@ -117,6 +139,28 @@ class MoviesApiServiceTest {
                 List.of()
         ));
         assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldThrowErrorIfPersonApiResponseEmpty() {
+        // GIVEN
+        ResponseEntity<PersonListDTO> response = ResponseEntity.of(Optional.empty());
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(PersonListDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getPersonsMatching("query",  false));
+    }
+
+    @Test
+    void shouldThrowErrorIfPersonApiResponseNotSuccessful() {
+        // GIVEN
+        ResponseEntity<PersonListDTO> response = ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(PersonListDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getPersonsMatching("query", false));
     }
 
     @Test
@@ -191,6 +235,29 @@ class MoviesApiServiceTest {
                         false)
         );
         assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldThrowErrorIfMovieBodyNull() {
+        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(MovieSearchResultDTO.class))
+                .thenReturn(ResponseEntity.of(
+                        Optional.empty()));
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getMoviesWithPreference(preferences));
+    }
+
+    @Test
+    void shouldThrowErrorIfMovieRequestNotSuccessful() {
+        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(MovieSearchResultDTO.class))
+                .thenReturn(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build());
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getMoviesWithPreference(preferences));
     }
 
     @Test
