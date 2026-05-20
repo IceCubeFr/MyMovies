@@ -17,7 +17,7 @@ public record Preferences (
                 .map(String::valueOf)
                 .collect(Collectors.joining(","));
         if(!resultKeywords.isEmpty()) {
-            sb.append("&with_keyword=").append(resultKeywords);
+            sb.append("&with_keywords=").append(resultKeywords);
         }
         String resultPersons = persons == null ? "" : persons.stream()
                 .map(String::valueOf)
