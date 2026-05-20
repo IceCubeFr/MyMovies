@@ -22,20 +22,6 @@ const showPeopleDropdown = ref(false);
 const showKeywordsDropdown = ref(false);
 
 onMounted(async () => {
-  const resGenres = await fetchGenres();
-  if(resGenres.ok){
-    genres.value = await resGenres.json();
-  }
-  const resPeople = await fetchPeople();
-  if(resPeople.ok){
-    people.value = await resPeople.json();
-  }
-
-  const resKeywords = await fetchKeyWords();
-  if(resKeywords.ok){
-    keywords.value = await resKeywords.json();
-  }
-
   const savedGenre = localStorage.getItem("genre");
   if(savedGenre !== null && savedGenre !== undefined){
     selectedGenre.value = savedGenre;
@@ -54,6 +40,19 @@ onMounted(async () => {
   const savedShowAdult = localStorage.getItem("showAdult");
   if(savedShowAdult !== null && savedShowAdult !== undefined) {
     showAdultContent.value = savedShowAdult;
+  }
+  const resGenres = await fetchGenres();
+  if(resGenres.ok){
+    genres.value = await resGenres.json();
+  }
+  const resPeople = await fetchPeople();
+  if(resPeople.ok){
+    people.value = await resPeople.json();
+  }
+
+  const resKeywords = await fetchKeyWords();
+  if(resKeywords.ok){
+    keywords.value = await resKeywords.json();
   }
 })
 

@@ -26,8 +26,8 @@ const login = async () => {
     localStorage.setItem("password", password.value);
     if(account.preferences !== null) {
       localStorage.setItem("genre", account.preferences.genre);
-      localStorage.setItem("keywords", account.preferences.keywords);
-      localStorage.setItem("people", account.preferences.persons);
+      localStorage.setItem("keywords", JSON.stringify(account.preferences.keyWords));
+      localStorage.setItem("people", JSON.stringify(account.preferences.persons));
       localStorage.setItem("showAdult", account.preferences.adultOnly);
     }
     localStorage.setItem("expiration", Date.now() + SESSION_TIME);
