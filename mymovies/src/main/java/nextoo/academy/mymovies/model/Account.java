@@ -15,6 +15,7 @@ public class Account implements UserDetails {
     private Long id;
     private String username;
     private String password;
+    private Preferences preferences;
     private List<GrantedAuthority> authorities;
 
     @Override

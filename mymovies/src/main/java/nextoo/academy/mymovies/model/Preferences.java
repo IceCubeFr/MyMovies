@@ -1,14 +1,16 @@
 package nextoo.academy.mymovies.model;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public record Preferences(
+public record Preferences (
+        Long id,
         Long genre,
-        List<Integer> keyWords,
-        List<Integer> persons,
+        List<Long> keyWords,
+        List<Long> persons,
         Boolean adultOnly
-) {
+) implements Serializable {
     public String toString() {
         StringBuilder sb = new StringBuilder();
         String resultKeywords = keyWords == null ? "" : keyWords.stream()

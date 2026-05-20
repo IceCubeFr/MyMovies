@@ -41,14 +41,14 @@ class AccountServiceTest {
         Authentication authentication = Mockito.mock(Authentication.class);
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Account account = new Account(1L, "Marvel Studios", "US", List.of(new SimpleGrantedAuthority("ROLE_USER")));
+        Account account = new Account(1L, "Marvel Studios", "US", null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
         Mockito.when(authentication.getPrincipal()).thenReturn(account);
 
         // WHEN
         Account result = AccountService.getAccount();
 
         // THEN
-        Account expected = new Account(1L, "Marvel Studios", "US", List.of(new SimpleGrantedAuthority("ROLE_USER")));
+        Account expected = new Account(1L, "Marvel Studios", "US", null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
         assertEquals(expected, result);
     }
 
@@ -60,7 +60,7 @@ class AccountServiceTest {
     @Test
     void shouldReturnNewAccount() {
         // GIVEN
-        Account account = new Account(1L, "Marvel Studios", "US", List.of(new  SimpleGrantedAuthority("ROLE_USER")));
+        Account account = new Account(1L, "Marvel Studios", "US", null, List.of(new  SimpleGrantedAuthority("ROLE_USER")));
         Mockito.when(accountManagerService.createAccount(Mockito.anyString(), Mockito.anyString())).thenReturn(account);
         Mockito.when(accountRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.empty());
 
@@ -68,7 +68,7 @@ class AccountServiceTest {
         Account result = accountService.createAccount("Marvel Studios", "US");
 
         // THEN
-        Account expected = new Account(1L, "Marvel Studios", "US", List.of(new SimpleGrantedAuthority("ROLE_USER")));
+        Account expected = new Account(1L, "Marvel Studios", "US", null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
         assertEquals(expected, result);
     }
 

@@ -1,9 +1,13 @@
 package nextoo.academy.mymovies.service;
 
+import nextoo.academy.mymovies.controller.dto.in.AccountInDTO;
+import nextoo.academy.mymovies.data.entities.AccountEntity;
+import nextoo.academy.mymovies.data.entities.PreferencesEntity;
 import nextoo.academy.mymovies.data.repositories.AccountRepository;
 import nextoo.academy.mymovies.exceptions.UserAlreadyExistsException;
 import nextoo.academy.mymovies.exceptions.UserNotAuthenticatedException;
 import nextoo.academy.mymovies.model.Account;
+import nextoo.academy.mymovies.utils.AccountMapper;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -23,6 +27,29 @@ public class AccountService {
             throw new UserAlreadyExistsException("Account with this username already exists!");
         }
         return accountManagerService.createAccount(username, password);
+    }
+
+    public Account updateAccount(AccountInDTO account) {
+        Account loggedAccount = getAccount();
+        AccountEntity entity = accountRepository.findByUsername(loggedAccount.getUsername()).orElse(null);
+        if(entity == null) {
+            throw new UserNotAuthenticatedException("User not authenticated!");
+        }
+        if(entity.getPreferences() != null) {
+            entity.getPreferences().setGenre(account.preferences().genre());
+            entity.getPreferences().setPeople(account.preferences().persons());
+            entity.getPreferences().setKeyWords(account.preferences().keyWords());
+            entity.getPreferences().setAdultOnly(account.preferences().adultOnly());
+        } else {
+            PreferencesEntity preferencesEntity = new PreferencesEntity();
+            preferencesEntity.setGenre(account.preferences().genre());
+            preferencesEntity.setPeople(account.preferences().persons());
+            preferencesEntity.setKeyWords(account.preferences().keyWords());
+            preferencesEntity.setAdultOnly(account.preferences().adultOnly());
+            entity.setPreferences(preferencesEntity);
+        }
+        accountRepository.save(entity);
+        return AccountMapper.entityToModel(accountRepository.save(entity));
     }
 
     public static Account getAccount() {

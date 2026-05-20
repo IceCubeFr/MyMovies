@@ -32,12 +32,12 @@ class AccountManagerServiceTest {
     @Test
     void shouldLoadExistingAccount() {
         // GIVEN
-        AccountEntity entity = new AccountEntity(1L, "Marvel Studios", "US");
+        AccountEntity entity = new AccountEntity(1L, "Marvel Studios", "US", null);
         Mockito.when(accountRepository.findByUsername(Mockito.anyString())).thenReturn(Optional.of(entity));
         // WHEN
         UserDetails result = accountManagerService.loadUserByUsername("Marvel Studios");
         // THEN
-        UserDetails expected = new Account(1L, "Marvel Studios", "US", List.of(new SimpleGrantedAuthority("ROLE_USER")));
+        UserDetails expected = new Account(1L, "Marvel Studios", "US", null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
         assertEquals(expected, result);
     }
 
@@ -53,7 +53,7 @@ class AccountManagerServiceTest {
         // WHEN
         Account result = accountManagerService.createAccount("Marvel Studios", "US");
         // THEN
-        Account expected = new Account(null, "Marvel Studios", "password", List.of(new SimpleGrantedAuthority("ROLE_USER")));
+        Account expected = new Account(null, "Marvel Studios", "password", null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
         assertEquals(expected, result);
     }
 }

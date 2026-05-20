@@ -19,4 +19,8 @@ public class AccountEntity {
     private String username;
 
     private String password;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn
+    private PreferencesEntity preferences;
 }

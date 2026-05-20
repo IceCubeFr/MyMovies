@@ -202,7 +202,7 @@ class MoviesApiServiceTest {
 
     @Test
     void shouldReturnMoviesByPreferences() {
-        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        Preferences preferences = new Preferences(1L, 10L, List.of(), List.of(), false);
         List<ShortMovieDTO> shortMovies = List.of(
                 new ShortMovieDTO(1L,
                         "Inception",
@@ -241,7 +241,7 @@ class MoviesApiServiceTest {
 
     @Test
     void shouldThrowErrorIfMovieBodyNull() {
-        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        Preferences preferences = new Preferences(1L, 10L, List.of(), List.of(), false);
         RestClient.ResponseSpec responseSpec = initApiRequest();
         Mockito.when(responseSpec.toEntity(MovieSearchResultDTO.class))
                 .thenReturn(ResponseEntity.of(
@@ -253,7 +253,7 @@ class MoviesApiServiceTest {
 
     @Test
     void shouldThrowErrorIfMovieRequestNotSuccessful() {
-        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        Preferences preferences = new Preferences(1L, 10L, List.of(), List.of(), false);
         RestClient.ResponseSpec responseSpec = initApiRequest();
         Mockito.when(responseSpec.toEntity(MovieSearchResultDTO.class))
                 .thenReturn(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build());

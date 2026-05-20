@@ -5,7 +5,6 @@ import nextoo.academy.mymovies.data.repositories.AccountRepository;
 import nextoo.academy.mymovies.data.repositories.WatchedMoviesRepository;
 import nextoo.academy.mymovies.exceptions.MovieAlreadyMarkedAsWatchedException;
 import nextoo.academy.mymovies.exceptions.UserNotAuthenticatedException;
-import nextoo.academy.mymovies.exceptions.UserNotFoundException;
 import nextoo.academy.mymovies.model.*;
 import nextoo.academy.mymovies.service.external.MoviesApiService;
 import org.springframework.stereotype.Service;
@@ -43,8 +42,10 @@ public class MoviesService {
 
     public List<ShortMovie> getMoviesByPreferences(Preferences preferences) {
         Account account;
+        Preferences filter = preferences;
         try {
             account = AccountService.getAccount();
+            filter = account.getPreferences() == null ?  preferences : account.getPreferences();
         } catch (UserNotAuthenticatedException _) {
             account = new Account();
         }
@@ -53,12 +54,12 @@ public class MoviesService {
                 .boxed().toList();
         List<ShortMovie> validMovies = new ArrayList<>();
         int page = 1;
-        List<ShortMovie> search = moviesApiService.getMoviesWithPreference(preferences, 1);
+        List<ShortMovie> search = moviesApiService.getMoviesWithPreference(filter, 1);
         while(validMovies.size() < 10 && !search.isEmpty()) {
             validMovies.addAll(search.stream()
                     .filter(movie -> !watched.contains(movie.id()))
                     .toList());
-            search = moviesApiService.getMoviesWithPreference(preferences, ++page);
+            search = moviesApiService.getMoviesWithPreference(filter, ++page);
         }
         return validMovies.subList(0, Math.min(validMovies.size(), 10));
     }

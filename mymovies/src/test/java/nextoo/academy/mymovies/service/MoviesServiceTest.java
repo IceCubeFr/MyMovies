@@ -187,7 +187,7 @@ class MoviesServiceTest {
     @Test
     void shouldReturnMoviesByPreferences() {
         // GIVEN
-        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        Preferences preferences = new Preferences(1L, 10L, List.of(), List.of(), false);
         List<ShortMovie> mockShortMovies = List.of(
                 new ShortMovie(1L,
                         "Inception",
@@ -212,7 +212,7 @@ class MoviesServiceTest {
         try (MockedStatic<AccountService> accountServiceMock =
                      Mockito.mockStatic(AccountService.class)) {
             accountServiceMock.when(AccountService::getAccount)
-                    .thenReturn(new Account(1L, ""," ",List.of()));
+                    .thenReturn(new Account(1L, ""," ", null, List.of()));
             // WHEN
             List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
 
@@ -236,7 +236,7 @@ class MoviesServiceTest {
     @Test
     void shouldReturnMoviesByPreferencesWithoutWatched() {
         // GIVEN
-        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        Preferences preferences = new Preferences(1L, 10L, List.of(), List.of(), false);
         List<ShortMovie> mockShortMovies = List.of(
                 new ShortMovie(1L,
                         "Inception",
@@ -260,7 +260,7 @@ class MoviesServiceTest {
 
         try (MockedStatic<AccountService> accountServiceMock = Mockito.mockStatic(AccountService.class)) {
             accountServiceMock.when(AccountService::getAccount)
-                    .thenReturn(new Account(1L, ""," ",List.of()));
+                    .thenReturn(new Account(1L, ""," ", null, List.of()));
 
             // WHEN
             List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
@@ -274,7 +274,7 @@ class MoviesServiceTest {
     @Test
     void shouldReturnMoviesByPreferencesWithTenMovies() {
         // GIVEN
-        Preferences preferences = new Preferences(10L, List.of(), List.of(), false);
+        Preferences preferences = new Preferences(1L, 10L, List.of(), List.of(), false);
         ShortMovie movie = new ShortMovie(1L,
                 "Inception",
                 "Overview",
@@ -298,7 +298,7 @@ class MoviesServiceTest {
 
         try (MockedStatic<AccountService> accountServiceMock = Mockito.mockStatic(AccountService.class)) {
             accountServiceMock.when(AccountService::getAccount)
-                    .thenReturn(new Account(1L, "", " ", List.of()));
+                    .thenReturn(new Account(1L, "", " ", null, List.of()));
 
             // WHEN
             List<ShortMovie> result = moviesService.getMoviesByPreferences(preferences);
@@ -321,7 +321,7 @@ class MoviesServiceTest {
         try (MockedStatic<AccountService> accountServiceMock =
                      Mockito.mockStatic(AccountService.class)) {
             accountServiceMock.when(AccountService::getAccount)
-                    .thenReturn(new Account(1L, "", " ", List.of()));
+                    .thenReturn(new Account(1L, "", " ", null, List.of()));
 
             // WHEN
             moviesService.markMovieAsWatched(1L);
@@ -340,7 +340,7 @@ class MoviesServiceTest {
         try (MockedStatic<AccountService> accountServiceMock =
                      Mockito.mockStatic(AccountService.class)) {
             accountServiceMock.when(AccountService::getAccount)
-                    .thenReturn(new Account(1L, "", " ", List.of()));
+                    .thenReturn(new Account(1L, "", " ", null, List.of()));
 
             // WHEN / THEN
             assertThrows(MovieAlreadyMarkedAsWatchedException.class, () ->
