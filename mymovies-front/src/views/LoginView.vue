@@ -21,8 +21,15 @@ const formValid = () => {
 const login = async () => {
   const res = await fetchLogin(username.value, password.value);
   if(res.ok) {
+    const account = await res.json();
     localStorage.setItem("username", username.value);
     localStorage.setItem("password", password.value);
+    if(account.preferences !== null) {
+      localStorage.setItem("genre", account.preferences.genre);
+      localStorage.setItem("keywords", account.preferences.keywords);
+      localStorage.setItem("people", account.preferences.persons);
+      localStorage.setItem("showAdult", account.preferences.adultOnly);
+    }
     localStorage.setItem("expiration", Date.now() + SESSION_TIME);
     emits("onLogin");
     await router.push("/browse");
@@ -45,6 +52,10 @@ onMounted(async () => {
       localStorage.removeItem("username");
       localStorage.removeItem("password");
       localStorage.removeItem("expiration");
+      localStorage.removeItem("genre");
+      localStorage.removeItem("keywords");
+      localStorage.removeItem("people");
+      localStorage.removeItem("showAdult");
     }
   }
 })

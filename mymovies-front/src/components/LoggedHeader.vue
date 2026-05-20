@@ -8,6 +8,10 @@ const disconnect = () => {
   localStorage.removeItem("username");
   localStorage.removeItem("password");
   localStorage.removeItem("expiration");
+  localStorage.removeItem("genre");
+  localStorage.removeItem("keywords");
+  localStorage.removeItem("people");
+  localStorage.removeItem("showAdult");
   router.push({ path: "/" });
   emits("onDisconnect");
 }
