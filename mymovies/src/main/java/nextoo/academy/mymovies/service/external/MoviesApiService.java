@@ -39,6 +39,38 @@ public class MoviesApiService {
         throw new TheMovieDbFetchException("Erreur à la récupération des genres : code " + res.getStatusCode() + " - " + res.getBody());
     }
 
+    public List<KeyWord> getKeywordsByIdList(List<Long> ids) {
+        LOGGER.info("Fetching keywords by id");
+        return ids.stream()
+                .map(this::getKeywordById)
+                .toList();
+    }
+
+    public KeyWord getKeywordById(Long id) throws TheMovieDbFetchException {
+        ResponseEntity<KeyWordDTO> res = fetchAPI("keyword/" + id + "?api_key=" + apiKey,
+                KeyWordDTO.class);
+        if(res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
+            return KeyWordMapper.mapToModel(res.getBody());
+        }
+        throw new TheMovieDbFetchException("Erreur à la récupération du keyword : code " + res.getStatusCode() + " - " + res.getBody());
+    }
+
+    public List<Person> getPersonsByIdList(List<Long> ids) {
+        LOGGER.info("Fetching persons by id");
+        return ids.stream()
+                .map(this::getPersonById)
+                .toList();
+    }
+
+    public Person getPersonById(Long id) throws TheMovieDbFetchException {
+        ResponseEntity<PersonDTO> res = fetchAPI("person/" + id + "?api_key=" + apiKey,
+                PersonDTO.class);
+        if(res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
+            return PersonMapper.toModel(res.getBody());
+        }
+        throw new TheMovieDbFetchException("Erreur à la récupération du keyword : code " + res.getStatusCode() + " - " + res.getBody());
+    }
+
     public List<KeyWord> getKeyWordsMatching(String query) {
         LOGGER.info("Fetching key words");
         ResponseEntity<KeyWordSearchDTO> res = fetchAPI("search/keyword?query=" + query + API_KEY_LAST_ARG + apiKey,

@@ -7,6 +7,8 @@ import nextoo.academy.mymovies.data.repositories.AccountRepository;
 import nextoo.academy.mymovies.exceptions.UserAlreadyExistsException;
 import nextoo.academy.mymovies.exceptions.UserNotAuthenticatedException;
 import nextoo.academy.mymovies.model.Account;
+import nextoo.academy.mymovies.model.KeyWord;
+import nextoo.academy.mymovies.model.Person;
 import nextoo.academy.mymovies.utils.AccountMapper;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -37,14 +39,14 @@ public class AccountService {
         }
         if(entity.getPreferences() != null) {
             entity.getPreferences().setGenre(account.preferences().genre());
-            entity.getPreferences().setPeople(account.preferences().persons());
-            entity.getPreferences().setKeyWords(account.preferences().keyWords());
+            entity.getPreferences().setPeople(account.preferences().persons().stream().mapToLong(Person::id).boxed().toList());
+            entity.getPreferences().setKeyWords(account.preferences().keyWords().stream().mapToLong(KeyWord::id).boxed().toList());
             entity.getPreferences().setAdultOnly(account.preferences().adultOnly());
         } else {
             PreferencesEntity preferencesEntity = new PreferencesEntity();
             preferencesEntity.setGenre(account.preferences().genre());
-            preferencesEntity.setPeople(account.preferences().persons());
-            preferencesEntity.setKeyWords(account.preferences().keyWords());
+            preferencesEntity.setPeople(account.preferences().persons().stream().mapToLong(Person::id).boxed().toList());
+            preferencesEntity.setKeyWords(account.preferences().keyWords().stream().mapToLong(KeyWord::id).boxed().toList());
             preferencesEntity.setAdultOnly(account.preferences().adultOnly());
             entity.setPreferences(preferencesEntity);
         }
