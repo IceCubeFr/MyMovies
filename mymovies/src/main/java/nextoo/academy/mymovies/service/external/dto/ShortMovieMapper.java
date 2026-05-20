@@ -4,11 +4,11 @@ import nextoo.academy.mymovies.model.ShortMovie;
 
 import java.util.List;
 
+import static nextoo.academy.mymovies.utils.LinkManager.IMAGE_BASE_URL;
+
 public class ShortMovieMapper {
     private ShortMovieMapper() {
     }
-
-    private static final String IMAGE_BASE_URL = "https://image.tmdb.org/t/p/";
 
     public static ShortMovie toModel(ShortMovieDTO dto) {
         return new ShortMovie(dto.id(),

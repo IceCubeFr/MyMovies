@@ -1,11 +1,20 @@
 <script setup>
 import { RouterView } from 'vue-router'
-import HomeHeader from "@/components/HomeHeader.vue";
+import HeaderComponent from "./components/HeaderComponent.vue";
+import {ref} from "vue";
+
+const headerRef = ref();
+
+const checkLogin = () => {
+  if(headerRef.value) {
+    headerRef.value.checkLogin();
+  }
+}
 </script>
 
 <template>
-  <HomeHeader/>
-  <RouterView />
+  <HeaderComponent ref="headerRef" />
+  <RouterView @onLogin="checkLogin()" />
 </template>
 
 <style scoped>

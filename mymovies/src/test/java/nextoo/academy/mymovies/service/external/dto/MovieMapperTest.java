@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+import static nextoo.academy.mymovies.utils.LinkManager.IMAGE_BASE_URL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MovieMapperTest {
@@ -24,8 +25,8 @@ class MovieMapperTest {
         // THEN
         MovieCollection expected = new MovieCollection(50L,
                 "Avengers Collection",
-                "/coll_p.jpg",
-                "/coll_b.jpg");
+                IMAGE_BASE_URL + "/coll_p.jpg",
+                IMAGE_BASE_URL + "/coll_b.jpg");
         assertEquals(expected, result);
     }
 
@@ -40,7 +41,7 @@ class MovieMapperTest {
         Production result = MovieMapper.productionToModel(dto);
         // THEN
         Production expected = new Production(1L,
-                "/logo.png",
+                IMAGE_BASE_URL + "/logo.png",
                 "Marvel Studios",
                 "US");
         assertEquals(expected, result);
@@ -56,15 +57,15 @@ class MovieMapperTest {
 
         // THEN
         Movie expected = new Movie(
-                999L, "Iron Man", "I am Iron Man", "An industrialist builds an armor...", "/poster.jpg", "/backdrop.jpg",
-                new MovieCollection(50L, "Collection", "/cp.jpg", "/cb.jpg"),
+                999L, "Iron Man", "I am Iron Man", "An industrialist builds an armor...", IMAGE_BASE_URL + "/poster.jpg", IMAGE_BASE_URL + "/backdrop.jpg",
+                new MovieCollection(50L, "Collection", IMAGE_BASE_URL + "/cp.jpg", IMAGE_BASE_URL + "/cb.jpg"),
                 140000000L, 585000000L,
                 List.of(new Genre(1, "Action")),
                 "https://ironman.com", "en", 88.5,
-                List.of(new Production(1L, "/logo.png", "Marvel", "US")),
+                List.of(new Production(1L, IMAGE_BASE_URL + "/logo.png", "Marvel", "US")),
                 LocalDate.of(2000, 1, 1),
                 List.of(new KeyWord(100, "superhero")),
-                List.of(new Person(20, "Robert Downey Jr.", "RDJ", "Acting", false, 90.0, "/rdj.jpg", List.of())),
+                List.of(new Person(20, "Robert Downey Jr.", "RDJ", "Acting", false, 90.0, IMAGE_BASE_URL + "/rdj.jpg", List.of())),
                 false
         );
 

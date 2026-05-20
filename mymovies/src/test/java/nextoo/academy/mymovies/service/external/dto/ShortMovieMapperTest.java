@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
+import static nextoo.academy.mymovies.utils.LinkManager.IMAGE_BASE_URL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ShortMovieMapperTest {
@@ -32,8 +33,8 @@ class ShortMovieMapperTest {
                 1L,
                 "Inception",
                 "A thief steals corporate secrets...",
-                "/poster.jpg",
-                "/backdrop.jpg",
+                IMAGE_BASE_URL + "/poster.jpg",
+                IMAGE_BASE_URL + "/backdrop.jpg",
                 List.of(1L, 3L),
                 "en",
                 99.0,
@@ -65,8 +66,8 @@ class ShortMovieMapperTest {
                 new ShortMovie(1L,
                         "Inception",
                         "Overview",
-                        "/poster.jpg",
-                        "/backdrop.jpg",
+                        IMAGE_BASE_URL + "/poster.jpg",
+                        IMAGE_BASE_URL + "/backdrop.jpg",
                         List.of(1L, 3L),
                         "en",
                         99.0,

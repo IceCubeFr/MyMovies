@@ -4,7 +4,10 @@ import nextoo.academy.mymovies.model.Person;
 
 import java.util.List;
 
+import static nextoo.academy.mymovies.utils.LinkManager.IMAGE_BASE_URL;
+
 public class PersonMapper {
+
     private PersonMapper() {
     }
 
@@ -16,7 +19,7 @@ public class PersonMapper {
                 personDTO.knownForActivity(),
                 personDTO.playingInAdultMovies(),
                 personDTO.popularity(),
-                personDTO.imageUrl(),
+                IMAGE_BASE_URL + personDTO.imageUrl(),
                 personDTO.knownForMoviesId() == null ? List.of() :
                 personDTO.knownForMoviesId().stream()
                         .mapToInt(PersonMovieDTO::id)

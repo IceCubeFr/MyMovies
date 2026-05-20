@@ -18,11 +18,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static nextoo.academy.mymovies.utils.LinkManager.IMAGE_BASE_URL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @ExtendWith(MockitoExtension.class)
 class MoviesApiServiceTest {
+
     @Mock
     private RestClient restClient;
 
@@ -135,7 +137,7 @@ class MoviesApiServiceTest {
                 null,
                 false,
                 10.0,
-                null,
+                IMAGE_BASE_URL + null,
                 List.of()
         ));
         assertEquals(expected, result);
@@ -192,7 +194,7 @@ class MoviesApiServiceTest {
                 null,
                 false,
                 10.0,
-                null,
+                IMAGE_BASE_URL + null,
                 List.of()
         ));
         assertEquals(expected, result);
@@ -226,8 +228,8 @@ class MoviesApiServiceTest {
                 new ShortMovie(1L,
                         "Inception",
                         "Overview",
-                        "/poster.jpg",
-                        "/backdrop.jpg",
+                        IMAGE_BASE_URL + "/poster.jpg",
+                        IMAGE_BASE_URL + "/backdrop.jpg",
                         List.of(1L),
                         "en",
                         95.0,
@@ -296,8 +298,8 @@ class MoviesApiServiceTest {
                 "Inception",
                 "Tagline",
                 "Overview",
-                "/poster.jpg",
-                "/backdrop.jpg",
+                IMAGE_BASE_URL + "/poster.jpg",
+                IMAGE_BASE_URL + "/backdrop.jpg",
                 null,
                 150000000L, 800000000L,
                 List.of(),

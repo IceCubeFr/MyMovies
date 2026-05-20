@@ -4,6 +4,8 @@ import nextoo.academy.mymovies.data.entities.WatchedMoviesEntity;
 import nextoo.academy.mymovies.data.repositories.AccountRepository;
 import nextoo.academy.mymovies.data.repositories.WatchedMoviesRepository;
 import nextoo.academy.mymovies.exceptions.MovieAlreadyMarkedAsWatchedException;
+import nextoo.academy.mymovies.exceptions.UserNotAuthenticatedException;
+import nextoo.academy.mymovies.exceptions.UserNotFoundException;
 import nextoo.academy.mymovies.model.*;
 import nextoo.academy.mymovies.service.external.MoviesApiService;
 import org.springframework.stereotype.Service;
@@ -40,7 +42,13 @@ public class MoviesService {
     }
 
     public List<ShortMovie> getMoviesByPreferences(Preferences preferences) {
-        List<Long> watched = watchedMoviesRepository.getWatchedMoviesByAccountId(AccountService.getAccount().getId()).stream()
+        Account account;
+        try {
+            account = AccountService.getAccount();
+        } catch (UserNotAuthenticatedException _) {
+            account = new Account();
+        }
+        List<Long> watched = watchedMoviesRepository.getWatchedMoviesByAccountId(account.getId()).stream()
                 .mapToLong(WatchedMoviesEntity::getMovieId)
                 .boxed().toList();
         List<ShortMovie> validMovies = new ArrayList<>();

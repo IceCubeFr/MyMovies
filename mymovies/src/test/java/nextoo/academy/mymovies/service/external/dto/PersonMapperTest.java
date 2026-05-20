@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static nextoo.academy.mymovies.utils.LinkManager.IMAGE_BASE_URL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PersonMapperTest {
@@ -33,7 +34,7 @@ class PersonMapperTest {
                 "Acting",
                 false,
                 85.5,
-                "/path.jpg",
+                IMAGE_BASE_URL + "/path.jpg",
                 List.of(101, 102)
         );
         assertEquals(expected, result);
@@ -62,7 +63,7 @@ class PersonMapperTest {
                 "Acting",
                 false,
                 85.5,
-                "/path.jpg",
+                IMAGE_BASE_URL + "/path.jpg",
                 List.of()
         );
         assertEquals(expected, result);
@@ -91,7 +92,7 @@ class PersonMapperTest {
                         "Acting",
                         false,
                         85.5,
-                        "/path.jpg",
+                        IMAGE_BASE_URL + "/path.jpg",
                         List.of())
         );
         assertEquals(expected, result);

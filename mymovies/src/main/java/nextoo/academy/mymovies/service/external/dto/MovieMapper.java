@@ -4,12 +4,12 @@ import nextoo.academy.mymovies.model.Movie;
 import nextoo.academy.mymovies.model.MovieCollection;
 import nextoo.academy.mymovies.model.Production;
 
+import static nextoo.academy.mymovies.utils.LinkManager.IMAGE_BASE_URL;
+
 
 public class MovieMapper {
     private MovieMapper() {
     }
-
-    private static final String IMAGE_BASE_URL = "https://image.tmdb.org/t/p/";
 
     public static Movie toModel(MovieDTO dto) {
         return new Movie(dto.id(),
