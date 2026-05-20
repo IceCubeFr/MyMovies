@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import {browseMovies} from "@/services/browseMovies.js";
+import {browseMovies, movies} from "@/services/browseMovies.js";
 
 const slides = ref([])
 
@@ -37,13 +37,10 @@ const resetTimer = () => {
 
 onMounted(async () => {
   startTimer();
-  const movies = await browseMovies();
-  if(movies.ok) {
-    const body = await movies.json();
-    slides.value = [];
-    for(const movie of body) {
-      slides.value.push({id: movie.id, url: movie.backdropPath, alt: movie.title});
-    }
+  await browseMovies();
+  slides.value = [];
+  for(const movie of movies.value) {
+    slides.value.push({id: movie.id, url: movie.backdropPath, alt: movie.title});
   }
 })
 

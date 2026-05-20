@@ -1,10 +1,11 @@
 <script setup>
-import {onMounted, ref, watch} from "vue";
+import {computed, onMounted, reactive, ref, watch} from "vue";
 import {fetchGenres} from "@/services/fetchGenres.js";
 import {fetchPeople} from "@/services/fetchPeople.js";
 import {fetchKeyWords} from "@/services/fetchKeyWords.js";
 import router from "@/router/index.js";
 import {updateProfile} from "@/services/updateProfile.js";
+import {browseMovies} from "@/services/browseMovies.js";
 
 const genres = ref([]);
 const keywords = ref([]);
@@ -56,19 +57,35 @@ onMounted(async () => {
   }
 })
 
-watch(() => searchPeopleQuery.value, async () => {
-  const query = (String)(searchPeopleQuery.value).toLowerCase().trim();
-  const res = await fetchPeople(query);
-  const peopleRes = await res.json();
-  people.value = peopleRes.filter((item) => !selectedPeople.value.includes(item));
-})
+watch(() => searchPeopleQuery.value, async (newQuery) => {
+  const query = newQuery.toLowerCase().trim();
 
-watch(() => searchKeywordsQuery.value, async () => {
-  const query = (String)(searchKeywordsQuery.value).toLowerCase().trim();
+  const res = await fetchPeople(query);
+  if (res.ok) {
+    people.value = await res.json();
+  }
+});
+
+const filteredPeople = computed(() => {
+  return people.value.filter(item => {
+    return !selectedPeople.value.some(selected => selected.id === item.id);
+  });
+});
+
+watch(() => searchKeywordsQuery.value, async (newQuery) => {
+  const query = newQuery.toLowerCase().trim();
+
   const res = await fetchKeyWords(query);
-  const keyRes = await res.json();
-  keywords.value = keyRes.filter((item) => !selectedKeywords.value.includes(item));
-})
+  if (res.ok) {
+    keywords.value = await res.json();
+  }
+});
+
+const filteredKeywords = computed(() => {
+  return keywords.value.filter(item => {
+    return !selectedKeywords.value.some(selected => selected.id === item.id);
+  });
+});
 
 const selectPerson = (person) => {
   selectedPeople.value.push(person);
@@ -90,16 +107,19 @@ const removeKeyword = (kwId) => {
   selectedKeywords.value = selectedKeywords.value.filter(k => k.id !== kwId);
 };
 
-const update = () => {
+const update = async () => {
   localStorage.setItem("genre", selectedGenre.value);
   localStorage.setItem("people", JSON.stringify(selectedPeople.value));
   localStorage.setItem("keywords", JSON.stringify(selectedKeywords.value));
   localStorage.setItem("showAdult", showAdultContent.value);
-  updateProfile(selectedGenre.value,
-    selectedKeywords.value,
-    selectedPeople.value,
-    showAdultContent.value);
-  router.push("/browse");
+  await updateProfile(reactive({
+    genre: selectedGenre,
+    keyWords: selectedKeywords,
+    persons: selectedPeople,
+    adultOnly: showAdultContent
+  }));
+  await browseMovies();
+  await router.push("/browse");
 }
 </script>
 
@@ -108,7 +128,7 @@ const update = () => {
   <fieldset class="fieldset border-secondary rounded-box w-xs sm:w-xl md:w-2xl">
     <label for="genre-select" class="label">Genre:</label>
     <select v-model="selectedGenre" class="select w-full" id="genre-select">
-      <option selected>Aucun genre</option>
+      <option selected value="">Aucun genre</option>
       <option v-for="genre in genres" :key="genre.id" :value="genre.id"> {{ genre.name }} </option>
     </select>
 
@@ -124,7 +144,7 @@ const update = () => {
       />
 
       <ul v-if="showPeopleDropdown && people.length > 0" class="menu bg-base-200 w-full rounded-box absolute top-full left-0 z-50 shadow-lg mt-1 max-h-48 overflow-y-auto">
-        <li v-for="person in people" :key="person.id">
+        <li v-for="person in filteredPeople" :key="person.id">
           <button type="button" @click="selectPerson(person)">{{ person.name }}</button>
         </li>
       </ul>
@@ -154,7 +174,7 @@ const update = () => {
       </div>
 
       <ul v-if="showKeywordsDropdown && keywords.length > 0" class="menu bg-base-200 w-full rounded-box absolute top-[100%] left-0 z-50 shadow-lg mt-1 max-h-48 overflow-y-auto">
-        <li v-for="kw in keywords" :key="kw.id">
+        <li v-for="kw in filteredKeywords" :key="kw.id">
           <button type="button" @click="selectKeyword(kw)">{{ kw.name }}</button>
         </li>
       </ul>

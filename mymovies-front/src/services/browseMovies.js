@@ -1,3 +1,7 @@
+import {ref} from "vue";
+
+export const movies = ref([]);
+
 export async function browseMovies() {
   const username = localStorage.getItem('username');
   const password = localStorage.getItem('password');
@@ -8,5 +12,6 @@ export async function browseMovies() {
   } else {
     auth = {}
   }
-  return await fetch("http://localhost:8080/browse", {headers : auth});
+  const res = await fetch("http://localhost:8080/browse", {headers : auth});
+  movies.value = await res.json();
 }

@@ -17,12 +17,12 @@ onMounted(() => checkLogin())
 
 <template>
   <header class="navbar bg-primary text-primary-content">
-    <div class="logo navbar__logo">
+    <div class="logo navbar__logo flex-1">
       <RouterLink :to="loggedIn ? '/browse' : '/'">
-        <img src="../assets/logo.png" alt="Logo MyMovies">
+        <h1 class="text-2xl font-bold p-2 font-">MyMovies</h1>
       </RouterLink>
     </div>
-    <div class="wrapper">
+    <div class="wrapper flex-none">
       <HomeHeader v-if="loggedIn === false" />
       <LoggedHeader @onDisconnect="checkLogin()" v-else-if="loggedIn === true" />
     </div>
@@ -30,10 +30,6 @@ onMounted(() => checkLogin())
 </template>
 
 <style scoped>
-header img {
-  width: 75px;
-  height: 75px;
-}
 
 .wrapper nav {
   padding: 1rem;

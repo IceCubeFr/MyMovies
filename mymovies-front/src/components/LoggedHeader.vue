@@ -18,18 +18,23 @@ const disconnect = () => {
 </script>
 
 <template>
-  <nav>
-    <RouterLink to="/profile" class="btn btn-outline btn-secondary">Modifier le profil</RouterLink>
-    <button @click="disconnect()" class="btn btn-outline btn-secondary">Se déconnecter</button>
-  </nav>
+  <div class="wrapper">
+    <button popovertarget="popover-1" style="anchor-name:--anchor-1">
+      <div class="avatar avatar-online cursor-pointer">
+        <div class="w-18 rounded-full">
+          <img src="https://img.daisyui.com/images/profile/demo/yellingcat@192.webp" alt="profile" />
+        </div>
+      </div>
+    </button>
+    <ul class="dropdown dropdown-end menu w-52 rounded-box bg-base-100 shadow-sm"
+        popover id="popover-1" style="position-anchor:--anchor-1">
+      <li><RouterLink to="/profile">Profil</RouterLink></li>
+      <li><a @click="disconnect()" class="">Déconnexion</a></li>
+    </ul>
+  </div>
 </template>
 
 <style scoped>
-header img {
-  width: 75px;
-  height: 75px;
-}
-
 .wrapper nav {
   padding: 1rem;
   display: flex;

@@ -1,19 +1,9 @@
 import {fetchSession} from "@/services/fetchSession.js";
 
-export async function updateProfile(genre, keyWords, persons, adultOnly) {
+export async function updateProfile(pref) {
   const username = localStorage.getItem('username');
   const password = localStorage.getItem('password');
   await fetchSession();
-  console.log(JSON.stringify({
-    username,
-    password,
-    preferences: {
-      genre,
-      keyWords,
-      persons,
-      adultOnly
-    }
-  }))
   return await fetch("http://localhost:8080/account/update", {
     headers : {
       "Authorization" : `Basic ${btoa(username + ':' + password)}`,
@@ -23,12 +13,7 @@ export async function updateProfile(genre, keyWords, persons, adultOnly) {
     body: JSON.stringify({
       username,
       password,
-      preferences: {
-        genre,
-        keyWords,
-        persons,
-        adultOnly
-      }
+      preferences: pref
     })
   });
 }
