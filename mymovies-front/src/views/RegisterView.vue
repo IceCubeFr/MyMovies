@@ -10,7 +10,6 @@ const passwordConfirm = ref("");
 
 const error = ref("");
 const errorType = ref("");
-const errorTime = ref(5000);
 
 const register = async () => {
   const res = await createAccount(username.value, password.value);
@@ -41,8 +40,11 @@ const formValid = () => {
       <fieldset class="fieldset bg-base-200 rounded-lg w-xs sm:w-xl md:w-4xl border p-4">
         <legend class="fieldset-legend text-2xl p-4">Créer un compte</legend>
 
+        <NotifyComponent :error="error" :type="errorType" />
+
         <label class="label" for="username">Nom d'utilisateur</label>
         <input v-model="username" type="text" id="username" class="input w-xs sm:w-xl md:w-4xl" placeholder="Patrick" autoComplete="off" />
+<!--        TODO: Filtrer pour n'avoir que des lettres et des chiffres -->
 
         <label class="label" for="password">Mot de Passe</label>
         <input v-model="password" type="password" id="password" class="input w-xs sm:w-xl md:w-4xl" placeholder="****" autoComplete="off" />
@@ -54,7 +56,6 @@ const formValid = () => {
       </fieldset>
     </form>
   </div>
-  <NotifyComponent :error="error" :type="errorType" :time="errorTime" />
 </template>
 
 <style scoped>

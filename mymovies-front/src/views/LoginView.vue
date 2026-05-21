@@ -67,6 +67,8 @@ onMounted(async () => {
     <fieldset class="fieldset bg-base-200 rounded-lg w-xs sm:w-xl md:w-4xl border p-4">
       <legend class="fieldset-legend text-2xl p-4">Connexion</legend>
 
+      <NotifyComponent :error="error" :type="errorType" />
+
       <label class="label" for="username">Nom d'utilisateur</label>
       <input type="text" v-model="username" id="username" class="input w-xs sm:w-xl md:w-4xl" placeholder="Patrick" autoComplete="off" />
 
@@ -74,8 +76,6 @@ onMounted(async () => {
       <input type="password" v-model="password" id="password" class="input w-xs sm:w-xl md:w-4xl" placeholder="****" autoComplete="off" />
 
       <input type="submit" class="btn w-xs sm:w-xl md:w-4xl btn-primary mt-10" :disabled="!formValid()" value="Se connecter" />
-
-      <NotifyComponent :error="error" :type="errorType" :time="errorTime" />
     </fieldset>
   </form>
 </div>

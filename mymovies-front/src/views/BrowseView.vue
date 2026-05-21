@@ -6,6 +6,8 @@ import {browseMovies, movies} from "@/services/browseMovies.js";
 import {onMounted} from "vue";
 import {markMovieWatched} from "@/services/markMovieWatched.js";
 
+const username = localStorage.getItem("username");
+
 const markAsWatched = async (movieId) => {
     await markMovieWatched(movieId);
     await browseMovies();
@@ -21,6 +23,7 @@ onMounted(async () => {
 
 <template>
   <div class="container w-full max-w-full h-full flex flex-col items-center">
+    <h1 class="text-2xl mt-6 underline decoration-primary">Bonjour {{ username }} !</h1>
     <div class="m-10 w-350 max-w-full border border-primary rounded-3xl p-10">
       <h1 class="text-4xl p-6">Vos recommendations</h1>
       <div class="flex flex-wrap gap-5 justify-center">
@@ -37,6 +40,7 @@ onMounted(async () => {
               <p class="card-text line-clamp-5">{{ movie.overview }}</p>
               <div class="card-action align-item-bottom">
                 <button class="btn btn-secondary btn-outline absolute bottom-5 left-5 right-5" @click="markAsWatched(movie.id)">J'ai vu</button>
+<!--                TODO: Ajouter un loader quand on marque comme vu + quand les films chargent -->
               </div>
             </div>
           </div>
