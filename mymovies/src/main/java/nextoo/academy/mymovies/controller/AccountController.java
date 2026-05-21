@@ -2,6 +2,7 @@ package nextoo.academy.mymovies.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import nextoo.academy.mymovies.controller.dto.in.AccountInDTO;
 import nextoo.academy.mymovies.controller.dto.out.AccountOutDTO;
 import nextoo.academy.mymovies.controller.dto.out.PreferencesOutDTO;
@@ -15,6 +16,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/account")
+@Tag(name = "Gestion des comptes", description = "Récupération des données liées aux comptes")
 public class AccountController {
     final AccountService accountService;
     final MoviesApiService moviesApiService;

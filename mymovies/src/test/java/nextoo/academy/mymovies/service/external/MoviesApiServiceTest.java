@@ -487,6 +487,7 @@ class MoviesApiServiceTest {
         Mockito.when(requestHeadersSpec.accept(Mockito.any())).thenReturn(requestHeadersSpec);
         RestClient.ResponseSpec responseSpec = Mockito.mock(RestClient.ResponseSpec.class);
         Mockito.when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
+        Mockito.when(responseSpec.onStatus(Mockito.any(), Mockito.any())).thenReturn(responseSpec);
         return responseSpec;
     }
 }

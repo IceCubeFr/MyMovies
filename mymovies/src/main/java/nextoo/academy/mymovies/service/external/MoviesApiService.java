@@ -1,16 +1,18 @@
 package nextoo.academy.mymovies.service.external;
 
+import nextoo.academy.mymovies.exceptions.DataNotFoundException;
 import nextoo.academy.mymovies.exceptions.TheMovieDbFetchException;
 import nextoo.academy.mymovies.model.*;
 import nextoo.academy.mymovies.service.external.dto.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
@@ -131,6 +133,14 @@ public class MoviesApiService {
                 .uri(rootUrl + endpoint)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, (_, response) -> manage400Error(response))
                 .toEntity(responseType);
+    }
+
+    private void manage400Error(ClientHttpResponse response) throws IOException {
+        if(response.getStatusCode().equals(HttpStatus.NOT_FOUND)) {
+            throw new DataNotFoundException("The requested resource was not found");
+        }
+        throw new TheMovieDbFetchException("Error processing request : " + response.getStatusText());
     }
 }

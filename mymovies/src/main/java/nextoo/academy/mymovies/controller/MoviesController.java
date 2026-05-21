@@ -2,6 +2,7 @@ package nextoo.academy.mymovies.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Nullable;
 import nextoo.academy.mymovies.controller.dto.in.MovieInDTO;
 import nextoo.academy.mymovies.model.*;
@@ -15,6 +16,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/browse")
+@Tag(name = "Gestion des films", description = "Récupération des données liées aux films")
 public class MoviesController {
     final MoviesService moviesService;
 
@@ -42,6 +44,7 @@ public class MoviesController {
     @GetMapping("/{id}")
     @Operation(summary = "Récupération des détails du film par ID")
     @ApiResponse(responseCode = "200", description = "Les données ont été correctement récupérées")
+    @ApiResponse(responseCode = "404", description = "La resource demandée n'existe pas")
     @ApiResponse(responseCode = "503", description = "La récupération des données de l'API a échoué")
     public ResponseEntity<Movie> getMovie(@PathVariable long id) {
         return ResponseEntity.of(Optional.of(moviesService.getMovieById(id)));

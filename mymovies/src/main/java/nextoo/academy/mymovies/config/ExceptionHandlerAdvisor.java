@@ -33,6 +33,11 @@ public class ExceptionHandlerAdvisor {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found : " + e.getMessage());
     }
 
+    @ExceptionHandler({DataNotFoundException.class})
+    public ResponseEntity<String> handleDataNotFoundException(DataNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Data not found : " + e.getMessage());
+    }
+
     @ExceptionHandler({MovieAlreadyMarkedAsWatchedException.class, UserAlreadyExistsException.class})
     public ResponseEntity<String> handleConflicts(RuntimeException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
