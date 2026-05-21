@@ -109,7 +109,8 @@ public class MoviesApiService {
 
     public List<ShortMovie> getBestMoviesByYear(Integer year) {
         LOGGER.info("Fetching best movies by year");
-        ResponseEntity<MovieSearchResultDTO> res = fetchAPI("discover/movie?sort_by=vote_average.desc&vote_count.gte=1000&year=" + year + API_KEY_LAST_ARG + apiKey,
+        ResponseEntity<MovieSearchResultDTO> res =
+                fetchAPI("discover/movie?sort_by=vote_average.desc&vote_count.gte=1000&primary_release_year=" + year + API_KEY_LAST_ARG + apiKey,
                 MovieSearchResultDTO.class);
         if(res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
             return ShortMovieMapper.listToModel(res.getBody());

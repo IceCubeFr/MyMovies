@@ -49,7 +49,8 @@ public class MoviesService {
         } catch (UserNotAuthenticatedException _) {
             account = new Account();
         }
-        List<Long> watched = watchedMoviesRepository.getWatchedMoviesByAccountId(account.getId()).stream()
+        List<Long> watched = watchedMoviesRepository
+                .getWatchedMoviesByAccountId(account.getId()).stream()
                 .mapToLong(WatchedMoviesEntity::getMovieId)
                 .boxed().toList();
         List<ShortMovie> validMovies = new ArrayList<>();
@@ -66,7 +67,8 @@ public class MoviesService {
 
     public void markMovieAsWatched(Long movieId) {
         Account account = AccountService.getAccount();
-        List<Long> watched = watchedMoviesRepository.getWatchedMoviesByAccountId(AccountService.getAccount().getId()).stream()
+        List<Long> watched = watchedMoviesRepository
+                .getWatchedMoviesByAccountId(AccountService.getAccount().getId()).stream()
                 .mapToLong(WatchedMoviesEntity::getMovieId)
                 .boxed().toList();
         if(watched.contains(movieId)) {
