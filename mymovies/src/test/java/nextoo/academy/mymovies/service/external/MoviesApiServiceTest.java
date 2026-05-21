@@ -70,6 +70,170 @@ class MoviesApiServiceTest {
     }
 
     @Test
+    void shouldGetKeywordById() {
+        // GIVEN
+        KeyWordDTO dto = new KeyWordDTO(1, "action");
+        ResponseEntity<KeyWordDTO> response = ResponseEntity.ok(dto);
+
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(KeyWordDTO.class)).thenReturn(response);
+
+        // WHEN
+        KeyWord result = moviesApiService.getKeywordById(1L);
+
+        // THEN
+        KeyWord expected = new KeyWord(1, "action");
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldThrowErrorIfKeywordByIdResponseEmpty() {
+        // GIVEN
+        ResponseEntity<KeyWordDTO> response = ResponseEntity.status(HttpStatus.OK).build();
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(KeyWordDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getKeywordById(1L));
+    }
+
+    @Test
+    void shouldThrowErrorIfKeywordByIdResponseNotSuccessful() {
+        // GIVEN
+        ResponseEntity<KeyWordDTO> response = ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(KeyWordDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getKeywordById(1L));
+    }
+
+    @Test
+    void shouldGetKeywordsByIdList() {
+        // GIVEN
+        KeyWordDTO dto1 = new KeyWordDTO(1, "action");
+        KeyWordDTO dto2 = new KeyWordDTO(2, "sci-fi");
+
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(KeyWordDTO.class))
+                .thenReturn(ResponseEntity.ok(dto1))
+                .thenReturn(ResponseEntity.ok(dto2));
+
+        // WHEN
+        List<KeyWord> result = moviesApiService.getKeywordsByIdList(List.of(1L, 2L));
+
+        // THEN
+        List<KeyWord> expected = List.of(
+                new KeyWord(1, "action"),
+                new KeyWord(2, "sci-fi")
+        );
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldGetPersonById() {
+        // GIVEN
+        PersonDTO dto = new PersonDTO(1,
+                "Nolan",
+                "Christopher Nolan",
+                null,
+                false,
+                10.0,
+                null,
+                List.of());
+        ResponseEntity<PersonDTO> response = ResponseEntity.ok(dto);
+
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(PersonDTO.class)).thenReturn(response);
+
+        // WHEN
+        Person result = moviesApiService.getPersonById(1L);
+
+        // THEN
+        Person expected = new Person(1,
+                "Nolan",
+                "Christopher Nolan",
+                null,
+                false,
+                10.0,
+                IMAGE_BASE_URL + null,
+                List.of());
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldThrowErrorIfPersonByIdResponseEmpty() {
+        // GIVEN
+        ResponseEntity<PersonDTO> response = ResponseEntity.status(HttpStatus.OK).build();
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(PersonDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getPersonById(1L));
+    }
+
+    @Test
+    void shouldThrowErrorIfPersonByIdResponseNotSuccessful() {
+        // GIVEN
+        ResponseEntity<PersonDTO> response = ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(PersonDTO.class)).thenReturn(response);
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getPersonById(1L));
+    }
+
+    @Test
+    void shouldGetPersonsByIdList() {
+        // GIVEN
+        PersonDTO dto1 = new PersonDTO(1,
+                "Actor One",
+                "OG One",
+                null,
+                false,
+                10.0,
+                null,
+                List.of());
+        PersonDTO dto2 = new PersonDTO(2,
+                "Actor Two",
+                "OG Two",
+                null,
+                false,
+                12.0,
+                null,
+                List.of());
+
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(PersonDTO.class))
+                .thenReturn(ResponseEntity.ok(dto1))
+                .thenReturn(ResponseEntity.ok(dto2));
+
+        // WHEN
+        List<Person> result = moviesApiService.getPersonsByIdList(List.of(1L, 2L));
+
+        // THEN
+        List<Person> expected = List.of(
+                new Person(1,
+                        "Actor One",
+                        "OG One",
+                        null,
+                        false,
+                        10.0,
+                        IMAGE_BASE_URL + null,
+                        List.of()),
+                new Person(2,
+                        "Actor Two",
+                        "OG Two",
+                        null,
+                        false,
+                        12.0,
+                        IMAGE_BASE_URL + null,
+                        List.of())
+        );
+        assertEquals(expected, result);
+    }
+
+    @Test
     void shouldGetKeyWordsByQuery() {
         // GIVEN
         ResponseEntity<KeyWordSearchDTO> response = ResponseEntity.of(Optional.of(

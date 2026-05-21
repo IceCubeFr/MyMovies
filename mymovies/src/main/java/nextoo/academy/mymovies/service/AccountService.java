@@ -50,7 +50,6 @@ public class AccountService {
             preferencesEntity.setAdultOnly(account.preferences().adultOnly());
             entity.setPreferences(preferencesEntity);
         }
-        accountRepository.save(entity);
         return AccountMapper.entityToModel(accountRepository.save(entity));
     }
 
