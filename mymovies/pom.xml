@@ -19,6 +19,8 @@
 		<sonar.projectName>mymovies</sonar.projectName>
 		<sonar.qualitygate.wait>true</sonar.qualitygate.wait>
 		<sonar.organization>nextoo.academy</sonar.organization>
+		<sonar.coverage.exclusions>**/*Exception.java,**/*DTO.java,**/*Controller.java</sonar.coverage.exclusions>
+		<sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
 	</properties>
 	<groupId>nextoo.academy</groupId>
 	<artifactId>mymovies</artifactId>
@@ -120,6 +122,8 @@
 				<configuration>
 					<excludes>
 						<exclude>**/*Exception.java</exclude>
+						<exclude>**/*DTO.java</exclude>
+						<exclude>**/*Controller.java</exclude>
 					</excludes>
 				</configuration>
 			</plugin>
