@@ -105,6 +105,16 @@ public class MoviesApiService {
         throw new TheMovieDbFetchException("Erreur à la récupération des films : code " + res.getStatusCode() + " - " + res.getBody());
     }
 
+    public List<ShortMovie> getBestMoviesByYear(Integer year) {
+        LOGGER.info("Fetching best movies by year");
+        ResponseEntity<MovieSearchResultDTO> res = fetchAPI("discover/movie?sort_by=vote_average.desc&vote_count.gte=1000&year=" + year + API_KEY_LAST_ARG + apiKey,
+                MovieSearchResultDTO.class);
+        if(res.getStatusCode().is2xxSuccessful() && res.getBody() != null) {
+            return ShortMovieMapper.listToModel(res.getBody());
+        }
+        throw new TheMovieDbFetchException("Erreur à la récupération des meilleurs films : code " + res.getStatusCode() + " - " + res.getBody());
+    }
+
     public Movie getMovieById(Long id) {
         LOGGER.info("Fetching movie");
         ResponseEntity<MovieDTO> res = fetchAPI("movie/" + id + "?append_to_response=keywords,credits&api_key=" + apiKey,

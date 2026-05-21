@@ -77,4 +77,8 @@ public class MoviesService {
         entity.setAccount(accountRepository.findById(account.getId()).orElse(null));
         watchedMoviesRepository.save(entity);
     }
+
+    public List<ShortMovie> getBestMoviesByYear(Integer year) {
+        return moviesApiService.getBestMoviesByYear(year);
+    }
 }

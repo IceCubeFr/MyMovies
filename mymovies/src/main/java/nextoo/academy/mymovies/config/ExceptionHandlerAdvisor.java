@@ -20,7 +20,7 @@ public class ExceptionHandlerAdvisor {
 
     @ExceptionHandler({TheMovieDbFetchException.class})
     public ResponseEntity<String> handleTheMovieDbFetchException(TheMovieDbFetchException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Fetching API error : " + e.getMessage());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Fetching API error : " + e.getMessage());
     }
 
     @ExceptionHandler({UserNotAuthenticatedException.class})
