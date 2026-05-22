@@ -2,6 +2,28 @@ stages:
     - build-front
     - test
     - build-back
+    - package
+
+.docker-setup:
+    image: docker:27
+    services:
+        - docker:27-dind
+    before_script:
+        - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+
+docker-build-back:
+    extends: .docker-setup
+    stage: package
+    script:
+        - docker build -t $CI_REGISTRY_IMAGE/backend:latest -f Dockerfile.back movies
+        - docker push $CI_REGISTRY_IMAGE/backend:latest
+
+docker-build-front:
+    extends: .docker-setup
+    stage: package
+    script:
+        - docker build -t $CI_REGISTRY_IMAGE/frontend:latest -f Dockerfile.front movies-front
+        - docker push $CI_REGISTRY_IMAGE/frontend:latest
 
 mymovies-back:
     stage: build-back
