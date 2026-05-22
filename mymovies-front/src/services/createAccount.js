@@ -1,5 +1,7 @@
+import {API_URL} from "@/config.js";
+
 export async function createAccount(username, password) {
-  return await fetch("http://localhost:8080/account/register", {
+  return await fetch(API_URL + "/account/register", {
     headers : {
       "Content-Type": "application/json"
     },

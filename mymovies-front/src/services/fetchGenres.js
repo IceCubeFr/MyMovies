@@ -1,4 +1,5 @@
 import {fetchSession} from "@/services/fetchSession.js";
+import {API_URL} from "@/config.js";
 
 export async function fetchGenres() {
   const username = localStorage.getItem('username');
@@ -6,7 +7,7 @@ export async function fetchGenres() {
 
   await fetchSession();
 
-  return fetch("http://localhost:8080/browse/genres", {
+  return fetch(API_URL + "/browse/genres", {
     headers : {
       "Authorization" : `Basic ${btoa(username + ':' + password)}`
     }

@@ -34,13 +34,14 @@ services:
     ports:
       - "5173:3000"
     environment:
-      - API_URL=http://localhost:8080
+      - VITE_API_URL=http://localhost:8080
     container_name: mymovies-front
     networks:
     - frontend
 
 volumes:
   dsdc-bdd:
+
 networks:
   backend:
     driver: bridge

@@ -1,4 +1,5 @@
 import {ref} from "vue";
+import {API_URL} from "@/config.js";
 
 export const movies = ref([]);
 
@@ -12,6 +13,6 @@ export async function browseMovies() {
   } else {
     auth = {}
   }
-  const res = await fetch("http://localhost:8080/browse", {headers : auth});
+  const res = await fetch(API_URL + "/browse", {headers : auth});
   movies.value = await res.json();
 }
