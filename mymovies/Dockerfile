@@ -1,6 +1,6 @@
 FROM eclipse-temurin:25-jre-alpine AS runner
 
-WORKDIR /backend
+WORKDIR /app
 
 COPY mymovies/weather-back.jar app.jar
 
