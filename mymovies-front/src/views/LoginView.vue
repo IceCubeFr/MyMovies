@@ -9,8 +9,6 @@ const password = ref("");
 const SESSION_TIME = 30 * 60 * 1000;
 
 const error = ref("");
-const errorType = ref("");
-const errorTime = ref(5000);
 
 const emits = defineEmits(["onLogin"]);
 
@@ -19,6 +17,7 @@ const formValid = () => {
 }
 
 const login = async () => {
+  error.value = "";
   const res = await fetchLogin(username.value, password.value);
   if(res.ok) {
     const account = await res.json();
@@ -35,7 +34,6 @@ const login = async () => {
     await router.push("/browse");
   } else {
     error.value = "Nom d'utilisateur ou mot de passe invalide";
-    errorType.value = "error";
   }
 }
 
@@ -67,7 +65,7 @@ onMounted(async () => {
     <fieldset class="fieldset bg-base-200 rounded-lg w-xs sm:w-xl md:w-4xl border p-4">
       <legend class="fieldset-legend text-2xl p-4">Connexion</legend>
 
-      <NotifyComponent :error="error" :type="errorType" />
+      <NotifyComponent :error="error" />
 
       <label class="label" for="username">Nom d'utilisateur</label>
       <input type="text" v-model="username" id="username" class="input w-xs sm:w-xl md:w-4xl" placeholder="Patrick" autoComplete="off" />

@@ -20,7 +20,6 @@ onMounted(() => checkLogin())
     <div class="logo navbar__logo flex-1">
       <RouterLink :to="loggedIn ? '/browse' : '/'">
         <h1 class="text-2xl font-bold p-2 font-">MyMovies</h1>
-<!--        TODO: Ajouter le logo avant le texte -->
       </RouterLink>
     </div>
     <div class="wrapper flex-none">
