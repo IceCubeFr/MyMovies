@@ -17,7 +17,7 @@ mymovies-back:
         when: on_success
         access: all
         paths:
-            - "./weather-back.jar"
+            - "./mymovies/weather-back.jar"
 
 mymovies-back-tests:
     stage: test
@@ -41,4 +41,4 @@ mymovies-front:
         when: on_success
         access: all
         paths:
-            - "./dist"
+            - "./mymovies-front/dist"
