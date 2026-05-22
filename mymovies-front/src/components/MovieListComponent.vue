@@ -5,7 +5,8 @@ import {onMounted, ref} from "vue";
 
 defineProps({
   movies: Array,
-  title: String
+  title: String,
+  canMarkAsWatched: Boolean
 })
 
 const watchLoading = ref(false);
@@ -48,6 +49,7 @@ onMounted(async () => {
           <p class="card-text line-clamp-5">{{ movie.overview }}</p>
           <div class="card-action align-item-bottom">
             <button
+              v-if="canMarkAsWatched"
               class="btn btn-secondary btn-outline absolute bottom-5 left-5 right-5"
               @click="markAsWatched(movie.id)">
               J'ai vu
@@ -55,6 +57,11 @@ onMounted(async () => {
                 v-if="watchLoading && movieWatchedId === movie.id"
                 class="loading loading-ring loading-sm"></span>
             </button>
+            <div
+              v-else
+              class="btn btn-secondary btn-outline absolute bottom-5 left-5 right-5 cursor-default">
+              Publication : {{ movie.released }}
+            </div>
           </div>
         </div>
       </div>

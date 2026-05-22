@@ -1,6 +1,9 @@
 <script setup>
 
 import router from "../router/index.js";
+import {onMounted, ref} from "vue";
+
+const username = ref("");
 
 const emits = defineEmits(["onDisconnect"]);
 
@@ -15,14 +18,19 @@ const disconnect = () => {
   router.push({ path: "/" });
   emits("onDisconnect");
 }
+
+onMounted(() => {
+  username.value = localStorage.getItem("username").charAt(0).toUpperCase();
+  console.log(username.value);
+})
 </script>
 
 <template>
   <div class="wrapper">
     <button popovertarget="popover-1" style="anchor-name:--anchor-1">
-      <div class="avatar avatar-online cursor-pointer">
-        <div class="w-18 rounded-full">
-          <img src="https://img.daisyui.com/images/profile/demo/yellingcat@192.webp" alt="profile" />
+      <div class="avatar avatar-online avatar-placeholder cursor-pointer">
+        <div class="bg-neutral text-neutral-content w-18 rounded-full">
+          <span class="text-xl">{{ username }}</span>
         </div>
       </div>
     </button>

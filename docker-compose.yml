@@ -7,25 +7,38 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
+    container_name: mymovies-db
     volumes:
       - dsdc-bdd:/var/lib/postgresql
     networks:
       - backend
   
   backend:
-    image: mymovies-backend:latest
+    image: registry.gitlab.tools.nextoo.fr/nextoo-academy-tp/fgavoille/mymovies/backend:latest
     ports:
       - "8080:8080"
-    build: 
-      context: mymovies
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postgres
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=postgres
       - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_PROFILES_ACTIVE=local
+      - API_THEMOVIEDB_KEY=7880e9f40b695f740752766513cef33f
+    container_name: mymovies-back
     networks:
       - backend
       - frontend
+
+  frontend:
+    image: registry.gitlab.tools.nextoo.fr/nextoo-academy-tp/fgavoille/mymovies/frontend:latest
+    ports:
+      - "5173:3000"
+    environment:
+      - API_URL=http://localhost:8080
+    container_name: mymovies-front
+    networks:
+    - frontend
+
 volumes:
   dsdc-bdd:
 networks:
