@@ -19,14 +19,14 @@ docker-build-back:
     extends: .docker-setup
     stage: package
     script:
-        - docker build -t $CI_REGISTRY_IMAGE/backend:latest -f mymovies/Dockerfile.back .
+        - docker build -t $CI_REGISTRY_IMAGE/backend:latest -f mymovies/Dockerfile .
         - docker push $CI_REGISTRY_IMAGE/backend:latest
 
 docker-build-front:
     extends: .docker-setup
     stage: package
     script:
-        - docker build -t $CI_REGISTRY_IMAGE/frontend:latest -f mymovies-front/Dockerfile.front .
+        - docker build -t $CI_REGISTRY_IMAGE/frontend:latest -f mymovies-front/Dockerfile .
         - docker push $CI_REGISTRY_IMAGE/frontend:latest
 
 mymovies-back:
