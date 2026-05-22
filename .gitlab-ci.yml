@@ -1,0 +1,44 @@
+stages:
+    - build-front
+    - test
+    - build-back
+
+mymovies-back:
+    stage: build-back
+    image: maven:3.9-eclipse-temurin-25
+    script:
+        - echo "========== Building project =========="
+        - cd mymovies
+        - mvn clean && mvn compile package -Dskiptests
+        - cp ./target/*.jar ./weather-back.jar
+        - echo "========== Successfully built project =========="
+    artifacts:
+        untracked: false
+        when: on_success
+        access: all
+        paths:
+            - "./mymovies/weather-back.jar"
+
+mymovies-back-tests:
+    stage: test
+    image: maven:3.9-eclipse-temurin-25
+    script:
+        - echo "========== Checking tests all green =========="
+        - cd mymovies
+        - mvn test
+        - echo "========== Tests done =========="
+
+mymovies-front:
+    stage: build-front
+    image: node:25-alpine3.22
+    script:
+        - echo "========== Building front =========="
+        - cd mymovies-front
+        - npm ci && npm run build
+        - echo "========== Front built =========="
+    artifacts:
+        untracked: false
+        when: on_success
+        access: all
+        paths:
+            - "./mymovies-front/dist"
