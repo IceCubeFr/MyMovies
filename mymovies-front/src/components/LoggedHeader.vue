@@ -21,7 +21,6 @@ const disconnect = () => {
 
 onMounted(() => {
   username.value = localStorage.getItem("username").charAt(0).toUpperCase();
-  console.log(username.value);
 })
 </script>
 
