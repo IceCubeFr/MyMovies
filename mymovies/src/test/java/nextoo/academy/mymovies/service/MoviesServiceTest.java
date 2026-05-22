@@ -347,4 +347,42 @@ class MoviesServiceTest {
                     moviesService.markMovieAsWatched(1L));
         }
     }
+
+    @Test
+    void shouldReturnBestMoviesByYear() {
+        // GIVEN
+        Integer year = 2026;
+        List<ShortMovie> mockMovies = List.of(
+                new ShortMovie(1L,
+                        "Avatar 3",
+                        "Overview",
+                        "/poster.jpg",
+                        "/backdrop.jpg",
+                        List.of(1L),
+                        "en",
+                        92.0,
+                        LocalDate.of(2026, 1, 1),
+                        false)
+        );
+        Mockito.when(moviesApiService.getBestMoviesByYear(year)).thenReturn(mockMovies);
+
+        // WHEN
+        List<ShortMovie> result = moviesService.getBestMoviesByYear(year);
+
+        // THEN
+        assertEquals(mockMovies, result);
+        Mockito.verify(moviesApiService).getBestMoviesByYear(year);
+    }
+
+    @Test
+    void shouldPropagateExceptionWhenApiServiceFails() {
+        // GIVEN
+        Integer year = 2026;
+        Mockito.when(moviesApiService.getBestMoviesByYear(year))
+                .thenThrow(new nextoo.academy.mymovies.exceptions.TheMovieDbFetchException("API Error"));
+
+        // WHEN / THEN
+        assertThrows(nextoo.academy.mymovies.exceptions.TheMovieDbFetchException.class, () ->
+                moviesService.getBestMoviesByYear(year));
+    }
 }

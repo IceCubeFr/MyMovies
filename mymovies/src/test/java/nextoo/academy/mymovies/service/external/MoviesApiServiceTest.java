@@ -479,6 +479,72 @@ class MoviesApiServiceTest {
         assertEquals(expected, result);
     }
 
+    @Test
+    void shouldReturnBestMoviesByYear() {
+        // GIVEN
+        Integer year = 2026;
+        List<ShortMovieDTO> shortMovies = List.of(
+                new ShortMovieDTO(1L,
+                        "Avatar 3",
+                        "Overview",
+                        "/poster.jpg",
+                        "/backdrop.jpg",
+                        List.of(1L),
+                        "en",
+                        92.0,
+                        LocalDate.of(2026, 1, 1),
+                        false)
+        );
+
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(MovieSearchResultDTO.class))
+                .thenReturn(ResponseEntity.ok(new MovieSearchResultDTO(shortMovies)));
+
+        // WHEN
+        List<ShortMovie> result = moviesApiService.getBestMoviesByYear(year);
+
+        // THEN
+        List<ShortMovie> expected = List.of(
+                new ShortMovie(1L,
+                        "Avatar 3",
+                        "Overview",
+                        IMAGE_BASE_URL + "/poster.jpg",
+                        IMAGE_BASE_URL + "/backdrop.jpg",
+                        List.of(1L),
+                        "en",
+                        92.0,
+                        LocalDate.of(2026, 1, 1),
+                        false)
+        );
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldThrowTheMovieDbFetchExceptionWhenBestMoviesByYearFails() {
+        // GIVEN
+        Integer year = 2026;
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+        Mockito.when(responseSpec.toEntity(MovieSearchResultDTO.class))
+                .thenReturn(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build());
+
+        // WHEN / THEN
+        assertThrows(TheMovieDbFetchException.class, () -> moviesApiService.getBestMoviesByYear(year));
+    }
+
+    @Test
+    void shouldThrowDataNotFoundExceptionWhenApiReturns404() {
+        // GIVEN
+        Integer year = 2026;
+        RestClient.ResponseSpec responseSpec = initApiRequest();
+
+        Mockito.when(responseSpec.toEntity(MovieSearchResultDTO.class))
+                .thenThrow(new nextoo.academy.mymovies.exceptions.DataNotFoundException("The requested resource was not found"));
+
+        // WHEN / THEN
+        assertThrows(nextoo.academy.mymovies.exceptions.DataNotFoundException.class,
+                () -> moviesApiService.getBestMoviesByYear(year));
+    }
+
     private RestClient.ResponseSpec initApiRequest() {
         RestClient.RequestHeadersUriSpec requestHeadersUriSpec = Mockito.mock(RestClient.RequestHeadersUriSpec.class);
         Mockito.when(restClient.get()).thenReturn(requestHeadersUriSpec);
