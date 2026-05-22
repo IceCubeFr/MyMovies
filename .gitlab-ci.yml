@@ -8,6 +8,7 @@ mymovies-back:
     image: maven:3.9-eclipse-temurin-25
     script:
         - echo "========== Building project =========="
+        - cd mymovies
         - mvn clean && mvn compile package -Dskiptests
         - cp ./target/*.jar ./weather-back.jar
         - echo "========== Successfully built project =========="
@@ -23,6 +24,7 @@ mymovies-back-tests:
     image: maven:3.9-eclipse-temurin-25
     script:
         - echo "========== Checking tests all green =========="
+        - cd mymovies
         - mvn test
         - echo "========== Tests done =========="
 
@@ -31,6 +33,7 @@ mymovies-front:
     image: node:25-alpine3.22
     script:
         - echo "========== Building front =========="
+        - cd mymovies-front
         - npm ci && npm run build
         - echo "========== Front built =========="
     artifacts:
